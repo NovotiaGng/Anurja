@@ -1,19 +1,14 @@
 import SwiftUI
-import UIKit
 
-/// Add meal → Camera / Food library → Review meal.
+/// Add meal → Food library → Review meal.
 struct AddMealFlow: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
 
-    private enum Step { case choose, library, recognising, review }
+    private enum Step { case choose, library, review }
 
     @State private var step: Step = .choose
-    @State private var showCamera = false
-    @State private var photo: UIImage?
-    @State private var candidates: [FoodItem] = []
     @State private var chosen: FoodItem?
-    @State private var unrecognised = false
 
     var body: some View {
         ZStack {
@@ -24,36 +19,19 @@ struct AddMealFlow: View {
                 case .choose:
                     chooser
                 case .library:
-                    if unrecognised {
-                        Text("Anurja couldn't tell what's on this plate. Pick it from the library.")
-                            .scaledFont(size: 15)
-                            .foregroundStyle(Color.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                     FoodLibraryPicker { item in
                         chosen = item
-                        candidates = []
                         step = .review
                     }
-                case .recognising:
-                    recognising
                 case .review:
                     if let item = chosen {
-                        ReviewMealView(item: item, candidates: candidates, photo: photo)
+                        ReviewMealView(item: item)
                             .id(item.id)
                     }
                 }
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)
-        }
-        .fullScreenCover(isPresented: $showCamera) {
-            ImagePicker(source: UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .photoLibrary) { image in
-                showCamera = false
-                guard let image else { return }
-                recognise(image)
-            }
-            .ignoresSafeArea()
         }
         .presentationDragIndicator(.visible)
     }
@@ -62,7 +40,7 @@ struct AddMealFlow: View {
         HStack {
             if step != .choose {
                 Button {
-                    step = step == .review && candidates.isEmpty && photo == nil ? .library : .choose
+                    step = step == .review ? .library : .choose
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 18, weight: .semibold))
@@ -95,7 +73,6 @@ struct AddMealFlow: View {
         switch step {
         case .choose: "Add meal"
         case .library: "Food library"
-        case .recognising: "Looking at your plate"
         case .review: "Review meal"
         }
     }
@@ -107,11 +84,7 @@ struct AddMealFlow: View {
                     .scaledFont(size: 15)
                     .foregroundStyle(Color.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                OptionRow(symbol: "camera", title: "Camera", subtitle: "Take a photo and Anurja suggests the food", selected: false) {
-                    showCamera = true
-                }
                 OptionRow(symbol: "books.vertical", title: "Food library", subtitle: "Search or browse by category", selected: false) {
-                    unrecognised = false
                     step = .library
                 }
                 let recent = recentFoods
@@ -123,8 +96,6 @@ struct AddMealFlow: View {
                         ForEach(recent) { item in
                             Chip(title: item.name, selected: false) {
                                 chosen = item
-                                candidates = []
-                                photo = nil
                                 step = .review
                             }
                         }
@@ -133,25 +104,6 @@ struct AddMealFlow: View {
             }
             .padding(.bottom, 20)
         }
-    }
-
-    private var recognising: some View {
-        VStack(spacing: 16) {
-            if let photo {
-                Image(uiImage: photo)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: 280)
-                    .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-            }
-            ProgressView()
-                .tint(Color.terracotta)
-            Text("Recognising on your phone…")
-                .scaledFont(size: 15)
-                .foregroundStyle(Color.muted)
-            Spacer()
-        }
-        .frame(maxWidth: .infinity)
     }
 
     private var recentFoods: [FoodItem] {
@@ -163,24 +115,6 @@ struct AddMealFlow: View {
             if items.count == 6 { break }
         }
         return items
-    }
-
-    private func recognise(_ image: UIImage) {
-        photo = image
-        step = .recognising
-        Task {
-            let found = await FoodRecognizer.suggestions(for: image)
-            let safe = found.filter { $0.isSafe(for: state.profile) }
-            candidates = safe.isEmpty ? found : safe
-            guard let first = candidates.first else {
-                // Not confident: let the person pick rather than guess.
-                unrecognised = true
-                step = .library
-                return
-            }
-            chosen = first
-            step = .review
-        }
     }
 }
 
@@ -269,8 +203,6 @@ struct FoodLibraryPicker: View {
 
 struct ReviewMealView: View {
     @EnvironmentObject private var state: AppState
-    let candidates: [FoodItem]
-    let photo: UIImage?
 
     @State private var item: FoodItem
     @State private var servings = 1.0
@@ -283,12 +215,9 @@ struct ReviewMealView: View {
     @State private var feelings: Set<Feeling> = []
     @State private var sleep = 6.5
     @State private var stress: Stress = .medium
-    @State private var prediction: RisePrediction?
     @State private var saving = false
 
-    init(item: FoodItem, candidates: [FoodItem], photo: UIImage?) {
-        self.candidates = candidates
-        self.photo = photo
+    init(item: FoodItem) {
         _item = State(initialValue: item)
         _carbs = State(initialValue: item.carbs(servings: 1))
     }
@@ -297,7 +226,6 @@ struct ReviewMealView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 foodCard
-                predictionCard
                 FlowLayout {
                     ForEach(MealDuration.allCases) { value in
                         Chip(title: value.localizedName, selected: duration == value) { duration = value }
@@ -381,24 +309,11 @@ struct ReviewMealView: View {
                 sleep = (min(12, max(2, hours)) * 2).rounded() / 2
             }
         }
-        .task(id: predictionKey) {
-            try? await Task.sleep(for: .milliseconds(250))
-            guard !Task.isCancelled else { return }
-            prediction = await state.predictRise(for: draft)
-        }
     }
 
     private var foodCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                if let photo {
-                    Image(uiImage: photo)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 72, height: 72)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .accessibilityHidden(true)
-                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name)
                         .scaledFont(size: 20, weight: .bold)
@@ -406,31 +321,6 @@ struct ReviewMealView: View {
                     Text("\(item.serving) per serving · \(item.category)")
                         .scaledFont(size: 13)
                         .foregroundStyle(Color.muted)
-                }
-            }
-            if !candidates.isEmpty {
-                HStack {
-                    Text("Is this right?")
-                        .scaledFont(size: 14)
-                        .foregroundStyle(Color.muted)
-                    Spacer()
-                    Menu {
-                        ForEach(candidates) { option in
-                            Button(option.name) { select(option) }
-                        }
-                        Divider()
-                        ForEach(FoodLibrary.all) { option in
-                            Button(option.name) { select(option) }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text("Change food")
-                            Image(systemName: "chevron.down")
-                        }
-                        .scaledFont(size: 14, weight: .semibold)
-                        .foregroundStyle(Color.terracotta)
-                        .frame(minHeight: 44)
-                    }
                 }
             }
             StepperRow(
@@ -457,46 +347,6 @@ struct ReviewMealView: View {
         .anurjaCard()
     }
 
-    private var predictionCard: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 18))
-                .foregroundStyle(Color.maroon)
-                .frame(width: 44, height: 44)
-                .background(Color.blush.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("What to expect")
-                    .scaledFont(size: 13)
-                    .foregroundStyle(Color.muted)
-                if let prediction {
-                    Text("\(prediction.band), about ↑ \(prediction.rise) mg/dL")
-                        .scaledFont(size: 17, weight: .bold)
-                        .foregroundStyle(Color.ink)
-                    Text(prediction.personalisedFrom > 0
-                         ? String(localized: "Personalised from \(prediction.personalisedFrom) of your meals")
-                         : String(localized: "Based on similar meals"))
-                        .scaledFont(size: 12)
-                        .foregroundStyle(Color.forest)
-                    if prediction.rise >= 55 {
-                        Text("A 10-minute walk after eating can flatten this.")
-                            .scaledFont(size: 13)
-                            .foregroundStyle(Color.forest)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                } else {
-                    ProgressView().tint(Color.terracotta)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .anurjaCard()
-    }
-
-    private var predictionKey: String {
-        "\(item.id)-\(servings)-\(carbs)-\(duration.rawValue)-\(contexts.map(\.rawValue).sorted())-\(drink?.rawValue ?? "")-\(sugar)-\(sleep)-\(stress.rawValue)"
-    }
-
     private var draft: MealLog {
         MealLog(
             date: state.pendingMealDate ?? Date(),
@@ -515,14 +365,8 @@ struct ReviewMealView: View {
             foodID: item.id,
             servings: servings,
             photoFile: nil,
-            predictedRise: prediction?.rise
+            predictedRise: nil
         )
-    }
-
-    private func select(_ option: FoodItem) {
-        item = option
-        carbsEdited = false
-        carbs = option.carbs(servings: servings)
     }
 
     private func setServings(_ value: Double) {
@@ -535,10 +379,7 @@ struct ReviewMealView: View {
     private func save() {
         guard !saving else { return }
         saving = true
-        var meal = draft
-        if let photo {
-            meal.photoFile = MealPhotoStore.save(photo, id: meal.id)
-        }
+        let meal = draft
         state.addMeal(meal)
     }
 }
@@ -630,36 +471,5 @@ struct InsulinSheet: View {
             .background(Color.cream)
         }
         .presentationDragIndicator(.visible)
-    }
-}
-
-// MARK: - Camera
-
-struct ImagePicker: UIViewControllerRepresentable {
-    var source: UIImagePickerController.SourceType
-    var onFinish: (UIImage?) -> Void
-
-    func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
-
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.sourceType = source
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
-
-    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let onFinish: (UIImage?) -> Void
-        init(onFinish: @escaping (UIImage?) -> Void) { self.onFinish = onFinish }
-
-        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            onFinish(info[.originalImage] as? UIImage)
-        }
-
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            onFinish(nil)
-        }
     }
 }

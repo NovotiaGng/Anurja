@@ -253,16 +253,6 @@ enum ExerciseKind: String, Codable, CaseIterable, Identifiable {
         case .lateralRaise: String(localized: "Shoulder height, now lower slowly")
         }
     }
-
-    func simulatedAngle(elapsed: TimeInterval) -> Double {
-        let period = 4.0
-        let phase = elapsed.truncatingRemainder(dividingBy: period) / period
-        let cycle = Int(elapsed / period) + 1
-        let shallow = cycle % 4 == 0
-        let standing = extendedAngle + 5
-        let bottom = shallow ? (extendedAngle + depthAngle) / 2 + 6 : depthAngle - 4
-        return bottom + (standing - bottom) * (1 + cos(2 * Double.pi * phase)) / 2
-    }
 }
 
 struct MealLog: Codable, Identifiable, Hashable {
@@ -297,6 +287,7 @@ struct MealLog: Codable, Identifiable, Hashable {
         carbsGrams ?? foodItem.carbs(servings: servings ?? 1)
     }
 
+    /// Preview data only.
     static let samples: [MealLog] = [
         MealLog(date: .distantPastOffset(6), food: .roti, duration: .medium, contexts: [.walked], drink: .water, sugarSpoons: 0, feelings: [.fine], sleepHours: 7.5, stress: .low, rise: 22, carbsGrams: 40, insulinUnits: nil, sourceID: nil),
         MealLog(date: .distantPastOffset(5), food: .salad, duration: .quick, contexts: [.move], drink: .water, sugarSpoons: 0, feelings: [.fine], sleepHours: 7, stress: .low, rise: 28, carbsGrams: nil, insulinUnits: nil, sourceID: nil),

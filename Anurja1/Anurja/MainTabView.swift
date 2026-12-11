@@ -1,4 +1,3 @@
-import HealthKit
 import Charts
 import SwiftUI
 
@@ -9,9 +8,6 @@ struct MainTabView: View {
     var body: some View {
         tabs
             .tint(Color.terracotta)
-            .sheet(item: $state.insightMeal) { meal in
-                MealInsightSheet(meal: meal)
-            }
             .sheet(isPresented: $state.showAddMeal) {
                 AddMealFlow()
             }
@@ -184,8 +180,8 @@ struct HomeView: View {
         return "Good evening"
     }
 
-    private var targetLow: Int { state.activity?.targetLow ?? 70 }
-    private var targetHigh: Int { state.activity?.targetHigh ?? 180 }
+    private var targetLow: Int { Int(GlucoseTargets.low) }
+    private var targetHigh: Int { Int(GlucoseTargets.afterMealMax) }
     private var current: Int { Int(state.points.currentValue.rounded()) }
     private var today: String { Date().formatted(.iso8601.year().month().day()) }
     private var glassesToday: Int { waterDay == today ? waterGlasses : 0 }
@@ -217,13 +213,6 @@ struct HomeView: View {
                         waterGlasses += 1
                     }
                 }
-                if let activity = state.activity {
-                    DoThisNextCard(recommendation: activity, current: current)
-                }
-                Text("Predictions are estimates, not medical advice.")
-                    .scaledFont(size: 12)
-                    .foregroundStyle(Color.muted)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -371,81 +360,6 @@ private struct RingTile: View {
     }
 }
 
-/// "Do this next": the top action from the on-device activity model, with
-/// the runner-up as a fallback link.
-struct DoThisNextCard: View {
-    @EnvironmentObject private var state: AppState
-    var recommendation: ActivityRecommendation
-    var current: Int
-
-    private static let movement: Set<String> = ["brisk_walk", "light_walk", "squats", "stairs"]
-
-    var body: some View {
-        let actions = recommendation.actions
-        VStack(alignment: .leading, spacing: 10) {
-            Text("DO THIS NEXT")
-                .scaledFont(size: 13, weight: .bold)
-                .tracking(1)
-                .foregroundStyle(Color.white.opacity(0.85))
-            if let main = actions.first {
-                Text(main.title)
-                    .scaledFont(size: 24, weight: .heavy)
-                    .foregroundStyle(Color.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(reason(main))
-                    .scaledFont(size: 16)
-                    .foregroundStyle(Color.white.opacity(0.9))
-                    .fixedSize(horizontal: false, vertical: true)
-                // No exercise button during a low: the advice there is eat and rest.
-                if recommendation.status != .low {
-                    Button { perform(main) } label: {
-                        Label(main.id == "squats" ? "Start squats" : "Start walk", systemImage: "play.fill")
-                            .scaledFont(size: 18, weight: .bold)
-                            .foregroundStyle(Color.forest)
-                            .frame(maxWidth: .infinity, minHeight: 56)
-                            .background(Color.white, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 4)
-                }
-                if actions.count > 1, Self.movement.contains(actions[1].id) {
-                    Button { perform(actions[1]) } label: {
-                        (Text("Can't do that now? ") + Text(actions[1].title).underline().bold())
-                            .scaledFont(size: 14)
-                            .foregroundStyle(Color.white.opacity(0.9))
-                            .frame(maxWidth: .infinity)
-                            .multilineTextAlignment(.center)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            if recommendation.status == .low {
-                Text("Follow your care team's plan for lows.")
-                    .scaledFont(size: 13)
-                    .foregroundStyle(Color.white.opacity(0.85))
-            }
-        }
-        .padding(22)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.forest, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-    }
-
-    private func reason(_ action: ActivityAction) -> String {
-        let gap = current - recommendation.targetHigh
-        let lead = gap > 0 ? String(localized: "Your glucose is \(gap) above your target. ") : ""
-        return lead + (recommendation.personalNote ?? action.detail)
-    }
-
-    private func perform(_ action: ActivityAction) {
-        if action.id == "squats" {
-            state.openCoach(.squat)
-        } else {
-            // Walks, stairs and "keep going" all start the live walk screen.
-            state.showWalk = true
-        }
-    }
-}
-
 /// Live walk: steps, heart rate, distance and energy read from Apple Health
 /// (merged from iPhone and Apple Watch), refreshed every few seconds.
 struct WalkScreen: View {
@@ -530,7 +444,7 @@ struct WalkScreen: View {
         // Saving a meal closes the sheet and moves on to the next question.
         .onChange(of: state.meals.count) { loggingMeal = false }
         .task {
-            await state.health.requestAccess()
+            _ = await state.health.requestAuthorization()
             while !Task.isCancelled && finishedAt == nil {
                 await refresh()
                 try? await Task.sleep(for: .seconds(5))
@@ -540,13 +454,13 @@ struct WalkScreen: View {
 
     private func refresh() async {
         let health = state.health
-        steps = Int(await health.sum(.stepCount, unit: .count(), since: start))
-        meters = await health.sum(.distanceWalkingRunning, unit: .meter(), since: start)
-        kcal = Int(await health.sum(.activeEnergyBurned, unit: .kilocalorie(), since: start))
+        steps = Int(await health.total(.steps, since: start).rounded())
+        meters = await health.total(.distanceMeters, since: start)
+        kcal = Int(await health.total(.activeEnergyKilocalories, since: start).rounded())
         heartRate = await health.latestHeartRate(since: start.addingTimeInterval(-5 * 60))
     }
 
-    /// Counts as a walk check-in so Train and the activity model learn from it,
+    /// Counts as a walk check-in for Train,
     /// then asks about missed meals and whether to keep exercising.
     private func finish() {
         let minutes = Date().timeIntervalSince(start) / 60
@@ -700,7 +614,6 @@ struct TrendsView: View {
                     HStack(alignment: .top, spacing: 10) { peaks(shown) }
                     VStack(spacing: 10) { peaks(shown) }
                 }
-                nextHourCard
                 todayLog
                 Text("Shaded band is 70–180 mg/dL. Dots mark meals you logged.")
                     .scaledFont(size: 12)
@@ -725,7 +638,6 @@ struct TrendsView: View {
             if shown.count > 1 {
                 GlucoseLineChart(
                     points: shown,
-                    forecast: range == .week ? [] : state.forecast,
                     meals: state.meals.filter { meal in shown.first.map { meal.date >= $0.time } ?? false },
                     range: range,
                     showsAxes: true
@@ -813,30 +725,6 @@ struct TrendsView: View {
         .anurjaCard()
     }
 
-    private var nextHourCard: some View {
-        let tone = state.forecastTone
-        return VStack(alignment: .leading, spacing: 6) {
-            Text("Next hour")
-                .scaledFont(size: 13)
-                .foregroundStyle(Color.muted)
-            HStack(spacing: 8) {
-                Image(systemName: tone.symbol)
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(Color.terracotta)
-                    .accessibilityHidden(true)
-                Text(tone.prediction)
-                    .scaledFont(size: 20, weight: .bold)
-                    .foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Text(tone.message)
-                .scaledFont(size: 15)
-                .foregroundStyle(Color.forest)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .anurjaCard()
-    }
-
     private var todayLog: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Today's log")
@@ -904,30 +792,8 @@ struct TrendsView: View {
     }
 }
 
-struct ForecastBanner: View {
-    var low: Bool
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: low ? "arrow.down.right" : "arrow.up.right")
-                .foregroundStyle(Color.maroon)
-                .accessibilityHidden(true)
-            Text(low
-                 ? "Your glucose may be heading low. Follow your care team's plan."
-                 : "Your glucose may run high. A short walk can help; check your care team's plan if it stays high.")
-                .scaledFont(size: 14)
-                .foregroundStyle(Color.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.sand.opacity(0.7), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-    }
-}
-
 struct GlucoseLineChart: View {
     var points: [GlucosePoint]
-    var forecast: [GlucosePoint] = []
     var meals: [MealLog] = []
     var range: TimeRange = .day
     var band: ClosedRange<Double> = 70...180
@@ -935,9 +801,8 @@ struct GlucoseLineChart: View {
     var compact = false
 
     var body: some View {
-        let forecastLine = anchorForecast()
         Chart {
-            if let first = points.first, let last = (forecastLine.last?.time ?? points.last?.time) {
+            if let first = points.first, let last = points.last?.time {
                 RectangleMark(
                     xStart: .value("Start", first.time),
                     xEnd: .value("End", last),
@@ -955,16 +820,6 @@ struct GlucoseLineChart: View {
                 .interpolationMethod(.catmullRom)
                 .foregroundStyle(Color.terracotta)
                 .lineStyle(StrokeStyle(lineWidth: range == .week ? 1.5 : 2.5, lineJoin: .round))
-            }
-            ForEach(forecastLine) { point in
-                LineMark(
-                    x: .value("Time", point.time),
-                    y: .value("Glucose (mg/dL)", point.value),
-                    series: .value("Series", "Predicted")
-                )
-                .interpolationMethod(.linear)
-                .foregroundStyle(Color.forest)
-                .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
             }
             ForEach(mealMarks) { mark in
                 PointMark(
@@ -1016,11 +871,6 @@ struct GlucoseLineChart: View {
         meals.compactMap { meal in
             points.min { abs($0.time.timeIntervalSince(meal.date)) < abs($1.time.timeIntervalSince(meal.date)) }
         }
-    }
-
-    private func anchorForecast() -> [GlucosePoint] {
-        guard let last = points.last, !forecast.isEmpty else { return [] }
-        return [last] + forecast
     }
 }
 

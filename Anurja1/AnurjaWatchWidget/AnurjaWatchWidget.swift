@@ -12,12 +12,12 @@ struct WatchGlucoseProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WatchGlucoseEntry) -> Void) {
-        let snapshot = SharedStore.load() ?? (context.isPreview ? .demo : nil)
+        let snapshot: GlucoseSnapshot? = context.isPreview ? .demo : nil
         completion(WatchGlucoseEntry(date: Date(), snapshot: snapshot))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WatchGlucoseEntry>) -> Void) {
-        let entry = WatchGlucoseEntry(date: Date(), snapshot: SharedStore.load())
+        let entry = WatchGlucoseEntry(date: Date(), snapshot: nil)
         completion(Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(15 * 60))))
     }
 }

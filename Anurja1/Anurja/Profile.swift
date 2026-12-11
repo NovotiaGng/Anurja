@@ -88,7 +88,6 @@ struct UserProfile: Codable, Hashable {
     var insulinType: InsulinType?
     var medicines: [Medicine] = []
     var carbTarget: Int = 150
-    var activityAlerts: Bool = true
 
     var bmi: Double {
         let metres = heightCm / 100
@@ -293,7 +292,7 @@ extension Array where Element == GlucosePoint {
     }
 }
 
-// MARK: - Reminders and sync
+// MARK: - Reminders
 
 enum ReminderSlot: String, Codable, CaseIterable, Identifiable {
     case nextMeal, tomorrowMorning, off
@@ -305,23 +304,6 @@ enum ReminderSlot: String, Codable, CaseIterable, Identifiable {
         case .nextMeal: String(localized: "Next meal")
         case .tomorrowMorning: String(localized: "Tomorrow morning")
         case .off: String(localized: "Off")
-        }
-    }
-}
-
-enum SyncStatus: Equatable {
-    case idle
-    case syncing
-    case synced(Date, Int)
-    case offline(String)
-
-    var label: String {
-        switch self {
-        case .idle: String(localized: "Not synced yet")
-        case .syncing: String(localized: "Syncing…")
-        case let .synced(date, count):
-            String(localized: "Synced \(date.formatted(date: .omitted, time: .shortened)) · \(count) records")
-        case let .offline(reason): String(localized: "Saved on this phone. Server unavailable: \(reason)")
         }
     }
 }

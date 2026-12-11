@@ -13,6 +13,7 @@ struct GlucoseSnapshot: Codable, Equatable, Sendable {
     var recent: [Double]
     var updatedAt: Date
 
+    /// Preview data only.
     static let demo = GlucoseSnapshot(
         value: 118,
         trendSymbol: "arrow.up.right",
@@ -34,44 +35,6 @@ enum MealFood: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var localizedName: String {
         String(localized: String.LocalizationValue(stringLiteral: rawValue))
-    }
-}
-
-enum GlucoseMath {
-    /// Demo trace used until a CGM is connected. `days` > 1 gives the week
-    /// view something to show; each day varies a little.
-    static func simulated(endingAt now: Date = Date(), days: Int = 1) -> [GlucosePoint] {
-        let events: [(hour: Double, amplitude: Double)] = [
-            (3.5, -20), (8.5, 52), (13.0, 78), (16.5, 28), (20.5, 60)
-        ]
-        let steps = 96 * max(1, days)
-        var points: [GlucosePoint] = []
-        points.reserveCapacity(steps + 1)
-        for index in -steps...0 {
-            let time = now.addingTimeInterval(Double(index) * 900)
-            let hour = hourOfDay(time)
-            let dayIndex = Double(index + steps) / 96
-            let dayScale = 1 + 0.18 * sin(floor(dayIndex) * 1.7)
-            var value = 104 + 5 * sin(hour * 0.9) + 2 * sin(Double(index) * 1.7)
-            for event in events {
-                let delta = positiveMod(hour - event.hour, 24)
-                if delta < 4 {
-                    value += event.amplitude * dayScale * (delta / 0.9) * exp(1 - delta / 0.9)
-                }
-            }
-            points.append(GlucosePoint(time: time, value: value))
-        }
-        return points
-    }
-
-    private static func hourOfDay(_ date: Date) -> Double {
-        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-        return Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60
-    }
-
-    private static func positiveMod(_ value: Double, _ modulus: Double) -> Double {
-        let remainder = value.truncatingRemainder(dividingBy: modulus)
-        return remainder < 0 ? remainder + modulus : remainder
     }
 }
 

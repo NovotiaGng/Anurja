@@ -133,7 +133,7 @@ struct ConnectView: View {
                                 state.skipConnect()
                             }
                         } label: {
-                            Text("Skip for now, use demo data")
+                            Text("Skip for now")
                                 .scaledFont(size: 15)
                                 .foregroundStyle(Color.cream.opacity(0.9))
                                 .frame(maxWidth: .infinity, minHeight: 44)

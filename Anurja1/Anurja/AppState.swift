@@ -4,15 +4,13 @@ import WidgetKit
 
 @MainActor
 final class AppState: ObservableObject {
-    static var useRealHealthKit = false
-
     @Published var stage: Stage = .welcome
     @Published var tab: AppTab = .home
     @Published var watchLink: LinkState = .idle
     @Published var cgmLink: LinkState = .idle
     @Published var didFinishOnboarding = false
     @Published var profile = UserProfile()
-    /// Up to seven days of readings, oldest first.
+    /// Up to seven days of readings, oldest first. Empty until health data arrives.
     @Published var points: [GlucosePoint] = []
     @Published var meals: [MealLog] = []
     @Published var insulinLogs: [InsulinLog] = []
@@ -23,32 +21,26 @@ final class AppState: ObservableObject {
     @Published var gmiHistory: [String: Double] = [:]
     @Published var stepsToday = 0
     @Published var caloriesToday = 0
-    @Published var stepsLastHour = 0
     @Published var healthSleepHours: Double?
-    @Published var insightMeal: MealLog?
     @Published var coach: ExerciseKind?
     @Published var showWalk = false
     /// Set when logging a missed meal after the fact (e.g. breakfast at 8:30).
     @Published var pendingMealDate: Date?
     @Published var showAddMeal = false
     @Published var showInsulin = false
-    @Published var syncStatus: SyncStatus = .idle
-    @Published private(set) var activity: ActivityRecommendation?
 
-    let insights: any InsightProviding = RuleInsightEngine()
+    let health: any HealthDataProvider
+    let detection: any ExerciseDetectionService
+    private let repository: any LogRepository
+    private let notifications: any NotificationScheduling
+    private let link: any CompanionLink
 
     private var suppressSave = true
     private var saveGeneration = 0
     private var saveTask: Task<Void, Never>?
-    private var syncTask: Task<Void, Never>?
     private var cancellable: AnyCancellable?
     private var handledWatchIDs: [String] = []
-    private var usingHealthData = false
     private let isPreview: Bool
-    let health = HealthKitService()
-    private let link = WatchConnectivityManager()
-    private let motion = MotionService()
-    private let database = LocalDatabase.shared
 
     // MARK: - Derived values
 
@@ -57,18 +49,6 @@ final class AppState: ObservableObject {
 
     func points(in range: TimeRange) -> [GlucosePoint] {
         points.within(hours: range.hours)
-    }
-
-    var forecast: [GlucosePoint] {
-        GlucoseForecast.next60Minutes(from: points)
-    }
-
-    var forecastTone: ForecastTone {
-        GlucoseForecast.tone(last: points.currentValue, forecast: forecast)
-    }
-
-    var lastMealDate: Date? {
-        meals.map(\.date).max()
     }
 
     var gmi: Double {
@@ -114,26 +94,22 @@ final class AppState: ObservableObject {
         todayMeals.reduce(0) { $0 + $1.carbsEstimate }
     }
 
-    /// Meals the "What helps you" model learns from. Sample meals fill in
-    /// until the person has logged their own.
-    var learningMeals: [MealLog] {
-        meals.isEmpty ? MealLog.samples : meals
-    }
-
-    var whatHelps: WhatHelps {
-        MLEngine.whatHelps(meals: learningMeals, profile: profile)
-    }
-
     // MARK: - Lifecycle
 
-    init(preview: Bool = false) {
+    init(
+        preview: Bool = false,
+        health: any HealthDataProvider = UnavailableHealthDataProvider(),
+        repository: (any LogRepository)? = nil,
+        notifications: (any NotificationScheduling)? = nil,
+        link: (any CompanionLink)? = nil,
+        detection: (any ExerciseDetectionService)? = nil
+    ) {
         isPreview = preview
-        points = GlucoseMath.simulated(days: 7)
-        if !preview && CommandLine.arguments.contains("-resetDemo") {
-            Persistence.clear()
-            SharedStore.clear()
-            LocalDatabase.shared.clear()
-        }
+        self.health = health
+        self.repository = repository ?? InMemoryLogRepository()
+        self.notifications = notifications ?? InMemoryNotificationScheduler()
+        self.link = link ?? UnconnectedCompanionLink()
+        self.detection = detection ?? UnavailableExerciseDetection()
         if preview {
             didFinishOnboarding = true
             stage = .main
@@ -143,58 +119,53 @@ final class AppState: ObservableObject {
             profile.age = 41
             profile.takesInsulin = true
             profile.insulinType = .rapid
+            // Preview data only (MealLog.samples is never used outside previews).
             meals = [MealLog.previewToday] + MealLog.samples
             checkIns = [HabitCheckIn(did: .yes, feel: .lighter, effort: .easy)]
-            evaluateActivity(notify: false)
             suppressSave = false
             return
         }
-        NotificationService.shared.configure()
-        if let saved = Persistence.load(), saved.didFinishOnboarding {
+        if CommandLine.arguments.contains("-resetDemo") {
+            self.repository.clear()
+        }
+        if let saved = self.repository.load(), saved.didFinishOnboarding {
             apply(saved)
         }
         observe()
-        link.onMeal = { [weak self] food, id in
-            Task { @MainActor in
-                self?.addWatchMeal(food: food, id: id)
-            }
+        self.link.onMeal = { [weak self] food, id in
+            self?.addWatchMeal(food: food, id: id)
         }
-        link.activate()
+        self.link.activate()
         suppressSave = false
-        evaluateActivity(notify: false)
         if didFinishOnboarding {
             broadcast()
-            refreshHealthIfNeeded()
-            sync()
+            refreshHealth()
         }
     }
 
     // MARK: - Onboarding
 
     func connectWatch() {
-        guard watchLink == .idle else { return }
-        watchLink = .connecting
-        Task {
-            try? await Task.sleep(for: .milliseconds(1200))
-            watchLink = .connected
-        }
+        connect(\.watchLink)
     }
 
     func connectCGM() {
-        guard cgmLink == .idle else { return }
-        cgmLink = .connecting
+        connect(\.cgmLink)
+    }
+
+    /// Watch and CGM data both arrive through Apple Health, so connecting
+    /// either one asks for Health access. Stays unconnected if access fails.
+    private func connect(_ keyPath: ReferenceWritableKeyPath<AppState, LinkState>) {
+        guard self[keyPath: keyPath] == .idle else { return }
+        self[keyPath: keyPath] = .connecting
         Task {
-            try? await Task.sleep(for: .milliseconds(1400))
-            if Self.useRealHealthKit {
-                await loadHealth()
-            }
-            cgmLink = .connected
+            let granted = await health.requestAuthorization()
+            self[keyPath: keyPath] = granted ? .connected : .idle
+            if granted { await loadHealth() }
         }
     }
 
     func skipConnect() {
-        watchLink = .connected
-        cgmLink = .connected
         stage = .aboutYou
     }
 
@@ -228,70 +199,38 @@ final class AppState: ObservableObject {
         tab = .home
         stage = .main
         recordMonthlyGMI()
-        Persistence.save(persisted())
+        repository.save(persisted())
         broadcast()
-        evaluateActivity(notify: false)
         Task {
-            _ = await NotificationService.shared.requestAuthorization()
+            _ = await notifications.requestAuthorization()
         }
-        refreshHealthIfNeeded()
-        sync()
+        refreshHealth()
     }
 
     // MARK: - Clock and health
 
     func refreshClock() {
         guard stage == .main else { return }
-        if !usingHealthData {
-            points = GlucoseMath.simulated(days: 7)
-        }
         recordMonthlyGMI()
         broadcast()
-        refreshHealthIfNeeded()
-        evaluateActivity(notify: true)
+        refreshHealth()
     }
 
-    func evaluateActivity(notify: Bool) {
-        let recommendation = MLEngine.recommendActivity(
-            points: points,
-            lastMeal: lastMealDate,
-            stepsLastHour: stepsLastHour,
-            meals: meals,
-            checkIns: checkIns,
-            sessions: sessions
-        )
-        activity = recommendation
-        if notify, profile.activityAlerts, !isPreview {
-            NotificationService.shared.notifyIfNeeded(recommendation, glucose: points.currentValue)
-        }
-    }
-
-    private func refreshHealthIfNeeded() {
+    private func refreshHealth() {
         guard !isPreview else { return }
-        Task {
-            if Self.useRealHealthKit, cgmLink == .connected {
-                await loadHealth()
-            }
-            let now = Date()
-            if let recent = await motion.steps(from: now.addingTimeInterval(-3600), to: now) {
-                stepsLastHour = recent
-            }
-            if stepsToday == 0, let today = await motion.steps(from: Calendar.current.startOfDay(for: now), to: now) {
-                stepsToday = today
-            }
-        }
+        Task { await loadHealth() }
     }
 
     private func loadHealth() async {
-        await health.requestAccess()
-        let fetched = await health.fetchGlucose(hours: 24 * 7)
+        let now = Date()
+        let fetched = await health.glucose(since: now.addingTimeInterval(-7 * 24 * 3600))
         if !fetched.isEmpty {
             points = fetched
-            usingHealthData = true
         }
-        stepsToday = await health.fetchStepsToday()
-        caloriesToday = await health.fetchActiveCaloriesToday()
-        healthSleepHours = await health.fetchSleepHours()
+        let startOfDay = Calendar.current.startOfDay(for: now)
+        stepsToday = Int(await health.total(.steps, since: startOfDay).rounded())
+        caloriesToday = Int(await health.total(.activeEnergyKilocalories, since: startOfDay).rounded())
+        healthSleepHours = await health.lastNightSleepHours()
     }
 
     /// Est. GMI is stored once per calendar month so Home can compare it with
@@ -309,28 +248,15 @@ final class AppState: ObservableObject {
     // MARK: - Logging
 
     func addMeal(_ meal: MealLog) {
-        // A meal logged after the fact (from the after-walk prompt) skips the
-        // insight pop-up, which would otherwise tear down the walk screen.
-        let backdated = pendingMealDate != nil
         meals.insert(meal, at: 0)
         meals.sort { $0.date > $1.date }
-        database.save(meals: [meal])
         showAddMeal = false
         pendingMealDate = nil
-        evaluateActivity(notify: false)
-        sync()
-        if backdated { return }
-        Task {
-            try? await Task.sleep(for: .milliseconds(650))
-            insightMeal = meal
-        }
     }
 
     func addInsulin(_ log: InsulinLog) {
         insulinLogs.insert(log, at: 0)
         insulinLogs.sort { $0.date > $1.date }
-        database.save(insulin: [log])
-        sync()
     }
 
     func addWatchMeal(food: String, id: String) {
@@ -354,21 +280,14 @@ final class AppState: ObservableObject {
             sourceID: id
         )
         meals.insert(meal, at: 0)
-        database.save(meals: [meal])
-        sync()
     }
 
     func addCheckIn(_ checkIn: HabitCheckIn) {
         checkIns.insert(checkIn, at: 0)
-        database.save(checkIns: [checkIn])
-        sync()
     }
 
     func addSession(exercise: ExerciseKind, reps: Int) {
-        let session = CoachSession(date: Date(), exercise: exercise, reps: reps)
-        sessions.insert(session, at: 0)
-        database.save(sessions: [session])
-        sync()
+        sessions.insert(CoachSession(date: Date(), exercise: exercise, reps: reps), at: 0)
     }
 
     func openCoach(_ exercise: ExerciseKind) {
@@ -394,35 +313,7 @@ final class AppState: ObservableObject {
 
     func setReminder(_ slot: ReminderSlot, goal: String) {
         reminder = slot
-        NotificationService.shared.scheduleReminder(slot, title: goal)
-    }
-
-    func predictRise(for meal: MealLog) async -> RisePrediction {
-        let local = MLEngine.predictRise(for: meal, history: learningMeals)
-        guard !isPreview else { return local }
-        do {
-            return try await APIClient.shared.predictRise(meal: meal, userID: profile.id)
-        } catch {
-            return local
-        }
-    }
-
-    // MARK: - Sync
-
-    func sync() {
-        guard !isPreview, didFinishOnboarding else { return }
-        syncTask?.cancel()
-        syncTask = Task { @MainActor in
-            syncStatus = .syncing
-            do {
-                let result = try await APIClient.shared.sync(profile: profile, glucose: day)
-                syncStatus = .synced(Date(), result.uploaded)
-            } catch is CancellationError {
-                return
-            } catch {
-                syncStatus = .offline(error.localizedDescription)
-            }
-        }
+        notifications.scheduleReminder(slot, title: goal)
     }
 
     // MARK: - Reset
@@ -431,12 +322,8 @@ final class AppState: ObservableObject {
         suppressSave = true
         saveGeneration += 1
         saveTask?.cancel()
-        syncTask?.cancel()
-        Persistence.clear()
-        SharedStore.clear()
-        database.clear()
-        MealPhotoStore.clear()
-        NotificationService.shared.clearAll()
+        repository.clear()
+        notifications.clearAll()
         WidgetCenter.shared.reloadAllTimelines()
         stage = .welcome
         tab = .home
@@ -444,7 +331,7 @@ final class AppState: ObservableObject {
         cgmLink = .idle
         didFinishOnboarding = false
         profile = UserProfile()
-        points = GlucoseMath.simulated(days: 7)
+        points = []
         meals = []
         insulinLogs = []
         checkIns = []
@@ -454,20 +341,15 @@ final class AppState: ObservableObject {
         gmiHistory = [:]
         stepsToday = 0
         caloriesToday = 0
-        stepsLastHour = 0
         healthSleepHours = nil
-        insightMeal = nil
         coach = nil
         showAddMeal = false
         showInsulin = false
-        syncStatus = .idle
         handledWatchIDs = []
-        usingHealthData = false
-        evaluateActivity(notify: false)
         suppressSave = false
     }
 
-    // MARK: - Persistence
+    // MARK: - Saving
 
     private func observe() {
         cancellable = objectWillChange.sink { [weak self] _ in
@@ -489,16 +371,14 @@ final class AppState: ObservableObject {
                 return
             }
             guard token == self.saveGeneration else { return }
-            Persistence.save(self.persisted())
+            self.repository.save(self.persisted())
             self.broadcast()
         }
     }
 
     private func broadcast() {
-        let snapshot = GlucoseSnapshot(points: day)
-        SharedStore.save(snapshot)
+        link.push(GlucoseSnapshot(points: day))
         WidgetCenter.shared.reloadAllTimelines()
-        link.push(snapshot)
     }
 
     private func persisted() -> PersistedState {
@@ -527,25 +407,12 @@ final class AppState: ObservableObject {
         cgmLink = saved.cgmConnected ? .connected : .idle
         plan = saved.plan
         handledWatchIDs = saved.handledWatchIDs
-        profile = saved.profile ?? UserProfile()
-        reminder = saved.reminder ?? .off
-        gmiHistory = saved.gmiHistory ?? [:]
-
-        // The SQLite store is the source of truth for logged records. Older
-        // installs only had the JSON file, so copy those across once.
-        let storedMeals = database.load(.meals, as: MealLog.self)
-        if storedMeals.isEmpty, !saved.meals.isEmpty {
-            database.save(meals: saved.meals)
-            database.save(checkIns: saved.checkIns)
-            database.save(sessions: saved.sessions)
-            database.save(insulin: saved.insulinLogs ?? [])
-        }
-        meals = database.load(.meals, as: MealLog.self)
-        insulinLogs = database.load(.insulin, as: InsulinLog.self)
-        checkIns = database.load(.checkins, as: HabitCheckIn.self)
-        sessions = database.load(.sessions, as: CoachSession.self)
-        if meals.isEmpty { meals = saved.meals }
-        if checkIns.isEmpty { checkIns = saved.checkIns }
-        if sessions.isEmpty { sessions = saved.sessions }
+        profile = saved.profile
+        reminder = saved.reminder
+        gmiHistory = saved.gmiHistory
+        meals = saved.meals
+        insulinLogs = saved.insulinLogs
+        checkIns = saved.checkIns
+        sessions = saved.sessions
     }
 }

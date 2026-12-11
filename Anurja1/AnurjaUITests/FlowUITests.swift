@@ -15,7 +15,7 @@ final class FlowUITests: XCTestCase {
         let begin = app.buttons["Begin your journey"]
         XCTAssertTrue(begin.waitForExistence(timeout: 8))
         begin.tap()
-        let skip = app.buttons["Skip for now, use demo data"]
+        let skip = app.buttons["Skip for now"]
         XCTAssertTrue(skip.waitForExistence(timeout: 8))
         reveal(skip)
         skip.tap()
@@ -59,9 +59,7 @@ final class FlowUITests: XCTestCase {
         reveal(save)
         save.tap()
 
-        let done = app.buttons["Done"]
-        XCTAssertTrue(done.waitForExistence(timeout: 4))
-        done.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Masala dosa")).firstMatch.waitForExistence(timeout: 4))
 
         // Insulin pop-up below Add meal
         app.buttons["Log insulin"].firstMatch.tap()
@@ -74,18 +72,23 @@ final class FlowUITests: XCTestCase {
         let glucoseCard = app.buttons["glucoseCard"].firstMatch
         XCTAssertTrue(glucoseCard.waitForExistence(timeout: 4))
         glucoseCard.tap()
-        XCTAssertTrue(app.staticTexts["Highest peak"].waitForExistence(timeout: 4))
-        XCTAssertTrue(app.staticTexts["Lowest peak"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["Glucose trend (mg/dL)"].waitForExistence(timeout: 4))
 
         app.tabBars.buttons["Train"].tap()
         let squat = app.buttons["Wall push-up"]
         XCTAssertTrue(squat.waitForExistence(timeout: 4))
         reveal(squat)
         squat.tap()
-        app.buttons["Check my form"].tap()
-        XCTAssertTrue(app.staticTexts["Camera unavailable here, running a simulated session"].waitForExistence(timeout: 4))
-        app.buttons["Finish set"].tap()
-        XCTAssertTrue(app.staticTexts["How to improve your form"].waitForExistence(timeout: 4))
+        let notice = app.staticTexts["Camera detection is not available yet. Count your reps and enter them below."]
+        XCTAssertTrue(notice.waitForExistence(timeout: 4))
+        let increment = app.steppers.buttons.element(boundBy: 1)
+        reveal(increment)
+        increment.tap()
+        increment.tap()
+        let finish = app.buttons["Finish set"]
+        reveal(finish)
+        finish.tap()
+        XCTAssertTrue(app.staticTexts["Nice work!"].waitForExistence(timeout: 4))
         app.buttons["Done"].tap()
 
         let me = app.buttons["Profile"].firstMatch

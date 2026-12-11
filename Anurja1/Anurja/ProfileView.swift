@@ -13,7 +13,6 @@ struct ProfileView: View {
                 medicalCard
                 targetsCard
                 devicesCard
-                alertsCard
                 Text("Language follows your iPhone settings")
                     .scaledFont(size: 13)
                     .foregroundStyle(Color.muted)
@@ -144,20 +143,6 @@ struct ProfileView: View {
         .anurjaCard()
     }
 
-    private var alertsCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Notifications")
-                .scaledFont(size: 17, weight: .bold)
-            Toggle("Activity suggestions", isOn: $state.profile.activityAlerts)
-                .tint(Color.terracotta)
-            Text("A pop-up with what to do when your glucose goes above or below your target range.")
-                .scaledFont(size: 13)
-                .foregroundStyle(Color.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .anurjaCard()
-    }
-
     private var allergyText: String {
         var names = state.profile.allergies.sorted { $0.rawValue < $1.rawValue }.map(\.title)
         if !state.profile.otherAllergy.isEmpty { names.append(state.profile.otherAllergy) }
@@ -252,7 +237,6 @@ struct EditProfileSheet: View {
                     Button("Save") {
                         if !draft.takesInsulin { draft.insulinType = nil }
                         state.profile = draft
-                        state.sync()
                         dismiss()
                     }
                     .fontWeight(.semibold)

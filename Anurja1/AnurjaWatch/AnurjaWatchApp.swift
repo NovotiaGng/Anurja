@@ -4,7 +4,7 @@ import WidgetKit
 @MainActor
 final class WatchModel: ObservableObject {
     @Published var snapshot: GlucoseSnapshot?
-    private let link = WatchConnectivityManager()
+    private let link: any CompanionLink = UnconnectedCompanionLink()
     private let preview: Bool
 
     init(preview: Bool = false) {
@@ -13,11 +13,9 @@ final class WatchModel: ObservableObject {
             snapshot = .demo
             return
         }
-        snapshot = SharedStore.load()
         link.onSnapshot = { [weak self] snapshot in
             Task { @MainActor in
                 self?.snapshot = snapshot
-                SharedStore.save(snapshot)
                 WidgetCenter.shared.reloadAllTimelines()
             }
         }
