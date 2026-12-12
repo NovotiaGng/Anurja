@@ -1,109 +1,619 @@
-# Anurja
 
-Anurja is a native SwiftUI training and health monitoring app for athletes, coaches, trainers and everyday fitness users. The product spec is [`docs/ANURJA_SPEC.md`](docs/ANURJA_SPEC.md); decisions are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+<div align="center">
 
-Run `pod install` in this folder once (it fetches MediaPipe, the only CocoaPods dependency), then open `Anurja.xcworkspace` in Xcode 26 or later. The app targets iOS 17 on iPhone and iPad, in light and dark mode. The paired watch app targets watchOS 10. All code is Swift.
+# ANURJA
 
-Everything for the project lives in this folder. SwiftLint 0.65.1 comes from Swift Package Manager ([SwiftLintPlugins](https://github.com/SimplyDanny/SwiftLintPlugins)) and runs as a build plugin on every target and package; its rules are in `.swiftlint.yml`, and the two packages point to it from their own `.swiftlint.yml`. The first time you build, Xcode asks you to trust the plugin.
+### Train Smarter. Understand Better. Perform Stronger.
 
-## Layout
+**A unified training intelligence and health monitoring ecosystem.**
 
-| Path | What it holds |
+Built for athletes, coaches, trainers, and everyday fitness enthusiasts.
+
+<br/>
+
+[![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%20%7C%20watchOS-007AFF?style=for-the-badge&logo=apple&logoColor=white)](https://developer.apple.com/)
+[![Language](https://img.shields.io/badge/Language-Swift-orange?style=for-the-badge&logo=swift&logoColor=white)](https://www.swift.org/)
+[![Framework](https://img.shields.io/badge/Framework-SwiftUI-blue?style=for-the-badge&logo=swift&logoColor=white)](https://developer.apple.com/xcode/swiftui/)
+[![License](https://img.shields.io/badge/License-Proprietary-lightgrey?style=for-the-badge)](#)
+
+<br/>
+
+[Overview](#-overview) ·
+[Features](#-features) ·
+[Architecture](#-architecture) ·
+[Installation](#-getting-started) ·
+[Documentation](#-documentation)
+
+</div>
+
+---
+
+## Overview
+
+Anurja is a native Apple ecosystem application designed to bring training, performance analytics, nutrition, health monitoring, and exercise intelligence into a unified platform.
+
+Unlike conventional fitness tracking applications, Anurja combines personal training intelligence, wearable data, camera-based exercise detection, and coach collaboration to provide a more comprehensive understanding of physical performance.
+
+The platform supports both everyday fitness users and structured athletic training environments.
+
+### The Ecosystem
+
+<table>
+<tr>
+<td align="center" width="25%">
+<img src="https://img.shields.io/badge/iPhone-000000?style=for-the-badge&logo=apple&logoColor=white" /><br/>
+<b>iPhone</b><br/>
+<sub>Daily training and monitoring</sub>
+</td>
+<td align="center" width="25%">
+<img src="https://img.shields.io/badge/iPad-000000?style=for-the-badge&logo=apple&logoColor=white" /><br/>
+<b>iPad</b><br/>
+<sub>Advanced coaching dashboard</sub>
+</td>
+<td align="center" width="25%">
+<img src="https://img.shields.io/badge/Watch-000000?style=for-the-badge&logo=apple&logoColor=white" /><br/>
+<b>Apple Watch</b><br/>
+<sub>Live workout monitoring</sub>
+</td>
+<td align="center" width="25%">
+<img src="https://img.shields.io/badge/Widgets-000000?style=for-the-badge&logo=apple&logoColor=white" /><br/>
+<b>Widgets</b><br/>
+<sub>Live activities and complications</sub>
+</td>
+</tr>
+</table>
+
+---
+
+## Features
+
+### 01. Training Intelligence
+
+- Personalized training programs.
+- Sport-specific exercise libraries.
+- Exercise substitutions and equipment tracking.
+- Seven workout logging modes.
+- Personal records and workout history.
+- Planned versus completed workout analysis.
+
+### 02. Exercise Detection
+
+- Camera-based repetition counting.
+- MediaPipe Pose Landmarker integration.
+- Joint angle analysis.
+- Exercise form cues.
+- Watch-based motion streaming.
+- Exercise classification using Core ML.
+- Dedicated data collection and model training pipeline.
+
+### 03. Readiness and Recovery
+
+- Personalized readiness calculations.
+- Sleep, HRV and resting heart rate monitoring.
+- 28-day individual baselines.
+- Acute versus chronic training load.
+- Workout intensity analysis.
+- Data quality indicators.
+
+### 04. Nutrition Management
+
+- Energy and protein guidance.
+- Meal logging and food search.
+- Meal favourites.
+- Hydration tracking.
+- Daily nutritional overview.
+
+### 05. Performance Analytics
+
+- Weekly training load.
+- Personal health baselines.
+- Vital measurements.
+- Performance trends.
+- Training progress visualization.
+
+### 06. Coach Ecosystem
+
+- Coach and athlete collaboration.
+- Squad management.
+- Athlete comparison.
+- Training plan builder.
+- Filtered health and training summaries.
+- CloudKit-powered sharing.
+
+### 07. Apple Ecosystem Integration
+
+- Apple Health and HealthKit.
+- Apple Watch workout sessions.
+- HomeKit environment monitoring.
+- NFC and QR equipment identification.
+- Bluetooth heart rate sensors.
+- Live Activities and widgets.
+- iCloud synchronization.
+- Sign in with Apple.
+
+---
+
+## Architecture
+
+Anurja follows a modular architecture with a shared Swift package responsible for core business logic, models, training intelligence, and service protocols.
+
+### System Architecture
+
+```mermaid
+flowchart TB
+    subgraph APP["Anurja Ecosystem"]
+        IPHONE["iPhone Application"]
+        IPAD["iPad Application"]
+        WATCH["Apple Watch Application"]
+        WIDGET["Widgets and Live Activities"]
+    end
+
+    subgraph CORE["AnurjaKit - Shared Swift Package"]
+        MODELS["Models and Data"]
+        TRAINING["Training Engine"]
+        READINESS["Readiness Engine"]
+        DETECTION["Exercise Detection"]
+        STORE["SwiftData Storage"]
+    end
+
+    subgraph SERVICES["Platform Services"]
+        HEALTH["HealthKit"]
+        CLOUD["CloudKit"]
+        HOME["HomeKit"]
+        DEVICE["Bluetooth / NFC / QR"]
+        CAMERA["Camera / MediaPipe"]
+        ML["Core ML"]
+    end
+
+    IPHONE --> CORE
+    IPAD --> CORE
+    WATCH --> CORE
+    WIDGET --> CORE
+
+    CORE --> SERVICES
+
+    HEALTH <--> CLOUD
+    CAMERA --> DETECTION
+    ML --> DETECTION
+    DETECTION --> TRAINING
+```
+
+### Technology Stack
+
+| Category | Technologies |
 |---|---|
-| `AnurjaKit/` | Swift package shared by every target: models, the sport, training, program, exercise, equipment and food libraries, the workout recorder, and the service protocols with their stand-ins. Unit tests in `AnurjaKit/Tests`. |
-| `Anurja/` | iPhone and iPad app. `AnurjaApp`, `RootView` and `AppModel` at the top; `Extensions/` (labels, `AppModel` queries), `Features/` (one folder per screen area: Today, Train, Workout, Detection, Nutrition, Trends, Profile, Coach, Onboarding), `Services/` (iCloud, Home, NFC, Bluetooth, camera, notifications, App Intents, Live Activity), `Utils/` (theme, shared components, preview samples), `Resources/`. |
-| `docs/` | Spec, decisions, audit and App Store readiness notes. |
-| `Tools/AnurjaModelTrainer/` | macOS package that trains the exercise classifier. |
-| `AnurjaWidget/` | Home Screen and Lock Screen widgets, and the workout Live Activity. |
-| `AnurjaWatch/`, `AnurjaWatchWidget/` | Watch app (set logging with the Digital Crown, rest timer with haptics, readiness glance) and complications. |
-| `Shared/` | Colours, the string catalog and the Live Activity attributes, compiled into every target. |
+| Language | Swift |
+| UI Framework | SwiftUI |
+| Architecture | Modular Swift Package |
+| Persistence | SwiftData |
+| Health Integration | HealthKit |
+| Cloud Synchronization | CloudKit, CKSyncEngine |
+| Authentication | Sign in with Apple |
+| Machine Learning | Core ML |
+| Pose Estimation | MediaPipe Pose Landmarker |
+| Camera Processing | AVFoundation |
+| Device Connectivity | CoreBluetooth |
+| NFC | Core NFC |
+| QR Scanning | VisionKit |
+| Smart Home | HomeKit |
+| Watch Integration | WatchKit, HealthKit |
+| Testing | XCTest |
+| Code Quality | SwiftLint |
 
-## App flow
+---
 
+## Project Structure
+
+```text
+Anurja/
+│
+├── AnurjaKit/
+│   ├── Sources/
+│   │   └── AnurjaKit/
+│   │       ├── Models
+│   │       ├── Store.swift
+│   │       ├── Readiness.swift
+│   │       ├── Normalization.swift
+│   │       ├── Detection.swift
+│   │       ├── PoseFeatures
+│   │       ├── RepCounting
+│   │       └── DetectionSession
+│   │
+│   └── Tests/
+│       └── AnurjaKitTests/
+│
+├── Anurja/
+│   ├── AnurjaApp
+│   ├── RootView
+│   ├── AppModel
+│   │
+│   ├── Extensions/
+│   ├── Features/
+│   │   ├── Today/
+│   │   ├── Train/
+│   │   ├── Workout/
+│   │   ├── Detection/
+│   │   ├── Nutrition/
+│   │   ├── Trends/
+│   │   ├── Profile/
+│   │   ├── Coach/
+│   │   └── Onboarding/
+│   │
+│   ├── Services/
+│   ├── Utils/
+│   └── Resources/
+│
+├── AnurjaWidget/
+│
+├── AnurjaWatch/
+│
+├── AnurjaWatchWidget/
+│
+├── Shared/
+│   ├── HealthKitProvider.swift
+│   ├── WatchLink.swift
+│   └── Localizable.xcstrings
+│
+├── Tools/
+│   └── AnurjaModelTrainer/
+│
+├── docs/
+│   ├── ANURJA_SPEC.md
+│   ├── DECISIONS.md
+│   └── APP_STORE_READINESS.md
+│
+├── Podfile
+├── .swiftlint.yml
+└── README.md
 ```
-Welcome → Everyday Fitness or Athlete → goal or sport → about you → experience and schedule
-→ health check (doctor advice on any yes) → parental consent if under 18 → privacy (Continue with Apple or Skip for now)
-→ your plan is ready
-iPhone tabs: Today · Train · Nutrition · Trends; Profile opens from the avatar on Today
-iPad: a sidebar with the same sections plus Profile and the coach dashboard (Squad, Compare, Plan builder, Gym control)
+
+---
+
+## Application Workflow
+
+```mermaid
+flowchart TD
+    A["Welcome"] --> B{"Choose Experience"}
+    B --> C["Everyday Fitness"]
+    B --> D["Athlete"]
+
+    C --> E["Goal Selection"]
+    D --> F["Sport Selection"]
+
+    E --> G["Personal Information"]
+    F --> G
+
+    G --> H["Experience and Schedule"]
+    H --> I["Health Screening"]
+
+    I --> J{"Any Health Concerns?"}
+    J -->|Yes| K["Recommend Doctor Advice"]
+    J -->|No| L["Privacy and Permissions"]
+    K --> L
+
+    L --> M["Continue with Apple / Skip"]
+    M --> N["Personalized Plan Ready"]
+    N --> O["Today Dashboard"]
 ```
 
-- **Today**: up next, readiness with what drove it (or a Connect Health button), weekly goals, quick logging of water, meals and weight, room conditions.
-- **Train**: start or repeat a workout; libraries for sports, training types, programs, exercises (with substitutions) and equipment; QR and NFC equipment lookup; camera rep counting; history and personal bests.
-- **Workout**: records in all seven logging modes (sets/reps/load, distance and pace, intervals, pool laps, attempts, match, timed), then effort (RPE 1 to 10), notes and a summary with new bests and planned against done.
-- **Nutrition**: energy and protein ranges as general guidance, meals by slot, food search, favourites, water.
-- **Trends**: weekly training load and vitals against the person's own baseline.
-- **Profile**: your details and mode switch, connected devices, sharing, privacy (consents, CSV export, delete all data), Home view scenes, notifications with quiet hours.
+### Navigation Structure
 
-## Targets
+| Platform | Navigation |
+|---|---|
+| iPhone | Today, Train, Nutrition, Trends |
+| iPad | Sidebar, Profile, Coach Dashboard |
+| Apple Watch | Workout, Set Logging, Rest Timer, Readiness |
+| Widgets | Home Screen, Lock Screen, Live Activities |
 
-| Scheme | Product | Bundle id |
+---
+
+## Data and Intelligence Services
+
+| Service | Implementation | Technology |
 |---|---|---|
-| Anurja | iPhone and iPad app | `com.novotia.anurja` |
-| AnurjaWatch | watchOS app, embedded in the iPhone app | `com.novotia.anurja.watchkitapp` |
-| AnurjaWidget | Widgets and Live Activity | `com.novotia.anurja.widget` |
-| AnurjaWatchWidget | Watch complications | `com.novotia.anurja.watchkitapp.widget` |
+| Data Storage | Versioned local persistence | SwiftData |
+| Readiness | Personalized baseline calculations | Pure Swift |
+| Training Load | Acute and chronic load analysis | Pure Swift |
+| Wearable Data | Normalization and deduplication | Swift |
+| Health | Health data synchronization | HealthKit |
+| Cloud | Private database and coach sharing | CloudKit |
+| Exercise Detection | Pose estimation and repetition counting | MediaPipe |
+| Classification | Exercise classification | Core ML |
+| Device Connectivity | Heart rate and equipment integration | Bluetooth |
+| Environment | Rooms, sensors and scenes | HomeKit |
+| Equipment | QR and NFC identification | VisionKit / Core NFC |
+| Notifications | Local notifications and quiet hours | UserNotifications |
 
-Run the package tests with `swift test` in `AnurjaKit/`.
+---
 
-## Services (Phase 5)
+## Machine Learning Pipeline
 
-| Service | Implementation | Where |
-|---|---|---|
-| Storage | SwiftData, versioned schema (`AnurjaSchemaV1`), file protected until first unlock | `AnurjaKit/Store.swift` |
-| Readiness and load | Pure Swift engine: sleep, HRV and resting HR against a 28-day per-device baseline, session load (minutes × RPE), acute 7-day against chronic 28-day load, data-quality flags | `AnurjaKit/Readiness.swift` |
-| Wearable data | One normalised model, source priority and de-duplication | `AnurjaKit/Normalization.swift` |
-| Apple Health | Read and write, background delivery | `Shared/HealthKitProvider.swift`, `Shared/HealthKitProvider+Queries.swift` |
-| Watch | Live HKWorkoutSession on the watch; vitals sent to the phone, which is the only writer to Health | `AnurjaWatch/LiveWorkout.swift`, `Shared/WatchLink.swift` |
-| iCloud and coach sharing | CKSyncEngine on the private database; one CKShare zone per coach with a filtered summary; Sign in with Apple | `Anurja/Services/CloudSync.swift` |
-| Home, NFC, QR, Bluetooth | HomeKit rooms, sensors and scenes; NDEF tags; VisionKit QR; Bluetooth heart rate | `Anurja/Services/HomeKitEnvironment.swift`, `Anurja/Services/DeviceConnections.swift`, `Anurja/Services/EquipmentTags.swift` |
-| Notifications | Local, with quiet hours | `Anurja/Services/LocalNotifications.swift` |
-| Exercise detection | Joint angles, rep counting, form cues and clock alignment in pure Swift; camera capture; MediaPipe Pose Landmarker (lite); watch motion streaming; data collection mode | `AnurjaKit/Detection.swift` (and `PoseFeatures`, `RepCounting`, `DetectionSession`), `Anurja/Services/CameraDetection.swift`, `Anurja/Services/MediaPipePose.swift`, `AnurjaWatch/MotionStreamer.swift`, `Anurja/Features/Detection/DataCollection.swift` |
+Anurja includes a dedicated macOS model training package.
 
-## Model training
+The model trainer processes recordings collected through the application's exercise data collection mode.
 
-`Tools/AnurjaModelTrainer` is a macOS command-line tool that trains the exercise classifier from recordings exported by the app's data collection mode:
+### Pipeline
 
+```mermaid
+flowchart LR
+    A["Camera / Watch Recordings"] --> B["Data Collection"]
+    B --> C["Pose Feature Extraction"]
+    C --> D["Model Training"]
+    D --> E["Leave-One-Person-Out Evaluation"]
+    E --> F["Core ML Model"]
+    F --> G["Anurja Exercise Detection"]
 ```
+
+### Train the Model
+
+```bash
 cd Tools/AnurjaModelTrainer
-swift run AnurjaModelTrainer train --data <recordings folder> --output <folder> --version 1.0
+
+swift run AnurjaModelTrainer train \
+  --data <recordings-folder> \
+  --output <output-folder> \
+  --version 1.0
 ```
 
-It writes `AnurjaExerciseClassifier.mlmodel` and `MODEL_CARD.md` with the leave-one-person-out results. Add the model to the Anurja target to turn on auto mode. `swift run AnurjaModelTrainer synthesize --output <folder>` makes synthetic recordings for testing the pipeline; a model trained on them is marked not for release. Run its tests with `swift test` in that folder.
+Generated outputs:
 
-Debug builds accept `-AnurjaInMemoryStore` to start from an empty store without iCloud (the UI tests use it).
+- `AnurjaExerciseClassifier.mlmodel`
+- `MODEL_CARD.md`
+
+Add the generated model to the Anurja target to enable automatic exercise classification.
+
+### Generate Synthetic Data
+
+```bash
+swift run AnurjaModelTrainer synthesize \
+  --output <output-folder>
+```
+
+Synthetic data is intended for pipeline testing. Models trained exclusively on synthetic recordings are marked as unsuitable for release.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+| Requirement | Version |
+|---|---|
+| macOS | Compatible with Xcode 26 |
+| Xcode | 26 or later |
+| iOS Deployment Target | iOS 17 |
+| watchOS Deployment Target | watchOS 10 |
+| Swift | Version supported by the project toolchain |
+| CocoaPods | Required for MediaPipe |
+
+### 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd Anurja
+```
+
+### 2. Install Dependencies
+
+```bash
+pod install
+```
+
+### 3. Open the Workspace
+
+```bash
+open Anurja.xcworkspace
+```
+
+### 4. Configure Signing
+
+Set your Development Team for all four targets in Xcode.
+
+Enable the required capabilities:
+
+- App Groups
+- HealthKit
+- iCloud and CloudKit
+- Push Notifications
+- Sign in with Apple
+- HomeKit
+- NFC Tag Reading
+
+### 5. Build and Run
+
+Select the Anurja scheme, choose an iPhone or iPad simulator, and build using:
+
+```text
+Command + R
+```
+
+---
+
+## Build Targets
+
+| Target | Product | Bundle Identifier |
+|---|---|---|
+| Anurja | iPhone and iPad | `com.novotia.anurja` |
+| AnurjaWatch | Apple Watch | `com.novotia.anurja.watchkitapp` |
+| AnurjaWidget | Widgets and Live Activities | `com.novotia.anurja.widget` |
+| AnurjaWatchWidget | Watch Complications | `com.novotia.anurja.watchkitapp.widget` |
+
+### App Group
+
+```text
+group.com.novotia.anurja
+```
+
+### CloudKit Container
+
+```text
+iCloud.com.novotia.anurja
+```
+
+---
 
 ## Testing
 
-- `swift test` in `AnurjaKit/`: readiness, load, normalisation, storage, sync naming, detection (with recorded-pose fixtures in `Tests/AnurjaKitTests/Fixtures/`) and performance budgets.
-- `swift test` in `Tools/AnurjaModelTrainer/`: the trainer and its leave-one-person-out evaluation.
-- The Anurja scheme's UI tests, on iPhone and iPad simulators: onboarding, workout logging, nutrition, deleting data, camera setup, coach sharing up to Sign in with Apple, and Hindi and Tamil launch.
-- On a device, debug builds show the camera's frame rate, thermal state and battery use while counting.
+Anurja includes unit testing, model evaluation, UI automation and device-level performance monitoring.
 
-Before release, see `docs/APP_STORE_READINESS.md`.
+### AnurjaKit
 
-## Signing
+```bash
+cd AnurjaKit
+swift test
+```
 
-Set a Development Team on all four targets before running on a device. Enable these capabilities:
+Covers:
 
-- App Group `group.com.novotia.anurja` on the iPhone app, the widget, the watch app and the watch widget.
-- HealthKit (with background delivery) on the iPhone app, and HealthKit on the watch app.
-- iCloud with CloudKit, container `iCloud.com.novotia.anurja`, Push Notifications and Sign in with Apple on the iPhone app.
-- HomeKit, and NFC Tag Reading, on the iPhone app.
+- Readiness and training load.
+- Wearable normalization.
+- Storage and synchronization naming.
+- Exercise detection.
+- Recorded pose fixtures.
+- Performance budgets.
 
-## Info.plist
+### Model Trainer
 
-- `NSCameraUsageDescription`: rep counting and equipment QR codes, processed on device.
-- `NSHealthShareUsageDescription` and `NSHealthUpdateUsageDescription`: workouts, meals, water and the vitals the person allows.
-- `NSHomeKitUsageDescription`, `NFCReaderUsageDescription`, `NSBluetoothAlwaysUsageDescription`: room conditions and scenes, equipment tags, heart rate sensors.
-- `UIBackgroundModes` `remote-notification` (iCloud changes) and `CKSharingSupported` (coach invitations).
-- `NSSupportsLiveActivities`: the workout in progress.
-- iPhone portrait; iPad all orientations. Localisations `en`, `hi`, `ta`.
+```bash
+cd Tools/AnurjaModelTrainer
+swift test
+```
 
-## Limitations
+Covers:
 
-- Camera counting runs MediaPipe on the device's camera; the simulator has no camera, so it shows as not available there. Auto mode needs a model trained on real recordings.
-- Watch brand accounts, aggregators and file import (FIT, GPX, TCX) are not available. Bluetooth fitness machines (FTMS) and power meters have tested decoders but are not connected yet.
-- Workouts start on the iPhone; the watch joins them.
-- Most strings are in English only; Hindi and Tamil fall back to English until translated in `Shared/Localizable.xcstrings`. The welcome screen, the Continue button and the tab names are translated.
-- Library content (sport, exercise and food names, cues) is English data.
+- Model training.
+- Leave-one-person-out evaluation.
+
+### UI Testing
+
+The Anurja scheme includes iPhone and iPad simulator tests covering:
+
+- Onboarding.
+- Workout logging.
+- Nutrition.
+- Data deletion.
+- Camera setup.
+- Coach sharing.
+- Hindi and Tamil application launch.
+
+### Device Performance
+
+Debug builds expose:
+
+- Camera frame rate.
+- Thermal state.
+- Battery consumption during exercise counting.
+
+---
+
+## Configuration
+
+<details>
+<summary><b>Info.plist Permissions</b></summary>
+
+| Key | Purpose |
+|---|---|
+| `NSCameraUsageDescription` | Camera-based exercise counting and QR scanning |
+| `NSHealthShareUsageDescription` | Reading authorized health information |
+| `NSHealthUpdateUsageDescription` | Writing authorized health information |
+| `NSHomeKitUsageDescription` | HomeKit room conditions and scenes |
+| `NFCReaderUsageDescription` | NFC equipment identification |
+| `NSBluetoothAlwaysUsageDescription` | Bluetooth heart rate sensors |
+
+Additional configuration:
+
+- `UIBackgroundModes`: `remote-notification`
+- `CKSharingSupported`: Coach invitations
+- `NSSupportsLiveActivities`: Workout Live Activities
+- iPhone orientation: Portrait
+- iPad orientation: All orientations
+- Localizations: English, Hindi and Tamil
+
+</details>
+
+<details>
+<summary><b>Required Signing Capabilities</b></summary>
+
+**iPhone Application**
+- App Groups
+- HealthKit with background delivery
+- iCloud with CloudKit
+- Push Notifications
+- Sign in with Apple
+- HomeKit
+- NFC Tag Reading
+
+**Apple Watch Application**
+- App Groups
+- HealthKit
+
+**Widget and Watch Widget**
+- App Groups
+
+</details>
+
+<details>
+<summary><b>Debug Configuration</b></summary>
+
+Debug builds support:
+
+```text
+-AnurjaInMemoryStore
+```
+
+This starts the application with an empty in-memory store without iCloud synchronization. UI tests use this configuration.
+
+</details>
+
+---
+
+## Current Limitations
+
+| Area | Limitation |
+|---|---|
+| Camera | Camera detection is unavailable in the simulator |
+| Auto Detection | Requires a model trained on real exercise recordings |
+| Wearables | Watch brand accounts and third-party aggregators are unavailable |
+| File Imports | FIT, GPX and TCX imports are unavailable |
+| Fitness Equipment | FTMS and power meter decoders are tested but not connected |
+| Workouts | Workouts start on iPhone; Apple Watch joins the session |
+| Localization | Most strings remain English-only |
+| Library Data | Sport, exercise, food names and coaching cues are currently English |
+
+---
+
+## Documentation
+
+Additional project documentation:
+
+| Document | Description |
+|---|---|
+| [ANURJA_SPEC.md](docs/ANURJA_SPEC.md) | Complete product specification |
+| [DECISIONS.md](docs/DECISIONS.md) | Architectural and implementation decisions |
+| [APP_STORE_READINESS.md](docs/APP_STORE_READINESS.md) | App Store release checklist |
+
+---
+
+## Development Standards
+
+- Native Swift and SwiftUI implementation.
+- Modular and reusable architecture.
+- Shared business logic through AnurjaKit.
+- On-device exercise processing.
+- Data privacy and user consent.
+- Automated testing.
+- SwiftLint code quality enforcement.
+
+---
+
+<div align="center">
+
+# ANURJA
+
+**Train Smarter. Understand Better. Perform Stronger.**
+
+Built with Swift. Designed for Performance.
+
+<sub>© Anurja · Novotia</sub>
+
+</div>
