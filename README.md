@@ -604,16 +604,3 @@ Additional project documentation:
 - Automated testing.
 - SwiftLint code quality enforcement.
 
----
-
-<div align="center">
-
-# ANURJA
-
-**Train Smarter. Understand Better. Perform Stronger.**
-
-Built with Swift. Designed for Performance.
-
-<sub>© Anurja · Novotia</sub>
-
-</div>
