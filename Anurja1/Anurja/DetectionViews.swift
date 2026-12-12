@@ -176,6 +176,13 @@ struct LiveDetectionView: View {
             }
             .aspectRatio(3 / 4, contentMode: .fit)
             .accessibilityElement(children: .contain)
+            #if DEBUG
+            if let camera = detection as? CameraDetection, camera.isCameraInUse {
+                let d = camera.diagnostics
+                Text(verbatim: "\(Int(d.processedFramesPerSecond.rounded()))/\(d.targetFramesPerSecond) fps · thermal \(d.thermal.rawValue) · battery −\(d.batteryUsedPercent.map { String(format: "%.1f", $0) } ?? "?")%")
+                    .font(.caption2.monospaced()).foregroundStyle(Color.muted)
+            }
+            #endif
             Text("\(detection.liveReps)")
                 .font(.system(size: 72, weight: .bold, design: .rounded).monospacedDigit())
                 .accessibilityLabel(Text("\(detection.liveReps) reps"))

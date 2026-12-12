@@ -68,6 +68,15 @@ It writes `AnurjaExerciseClassifier.mlmodel` and `MODEL_CARD.md` with the leave-
 
 Debug builds accept `-AnurjaInMemoryStore` to start from an empty store without iCloud (the UI tests use it).
 
+## Testing
+
+- `swift test` in `AnurjaKit/`: readiness, load, normalisation, storage, sync naming, detection (with recorded-pose fixtures in `Tests/AnurjaKitTests/Fixtures/`) and performance budgets.
+- `swift test` in `Tools/AnurjaModelTrainer/`: the trainer and its leave-one-person-out evaluation.
+- The Anurja scheme's UI tests, on iPhone and iPad simulators: onboarding, workout logging, nutrition, deleting data, camera setup, coach sharing up to Sign in with Apple, and Hindi and Tamil launch.
+- On a device, debug builds show the camera's frame rate, thermal state and battery use while counting.
+
+Before release, see `docs/APP_STORE_READINESS.md`.
+
 ## Signing
 
 Set a Development Team on all four targets before running on a device. Enable these capabilities:

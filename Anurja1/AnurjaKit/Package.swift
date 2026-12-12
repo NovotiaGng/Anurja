@@ -9,6 +9,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "AnurjaKit"),
-        .testTarget(name: "AnurjaKitTests", dependencies: ["AnurjaKit"])
+        .testTarget(name: "AnurjaKitTests", dependencies: ["AnurjaKit"], resources: [.copy("Fixtures")])
     ]
 )

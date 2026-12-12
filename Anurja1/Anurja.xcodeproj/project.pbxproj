@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B5B6A00000090000000000A2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B5B6A00000090000000000A1 /* PrivacyInfo.xcprivacy */; };
+		B5B6A00000070000000000A2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B5B6A00000070000000000A1 /* PrivacyInfo.xcprivacy */; };
+		B5B6A00000050000000000A2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B5B6A00000050000000000A1 /* PrivacyInfo.xcprivacy */; };
 		04E9E92E69320C9E37DA0EC9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FDA091E4779F38EDFC40C1F /* Theme.swift */; };
 		04EC4359EEB1E1B6A16D0718 /* FlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 165F1629CA99D279232162C2 /* FlowUITests.swift */; };
 		097BA427E61F89E6E0BB0D99 /* AnurjaWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A2EA17671B40D7FE601FDB3A /* AnurjaWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -135,6 +138,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B5B6A00000090000000000A1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B5B6A00000070000000000A1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B5B6A00000050000000000A1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		09E6153FF0A2D17808B66BAE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		165F1629CA99D279232162C2 /* FlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowUITests.swift; sourceTree = "<group>"; };
 		24C544B4939976BBA753BBD1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -232,6 +238,7 @@
 		1104A553757AC89D9EFCB87C /* AnurjaWatch */ = {
 			isa = PBXGroup;
 			children = (
+				B5B6A00000050000000000A1 /* PrivacyInfo.xcprivacy */,
 				B5B6001CDEC4000022B8E524 /* MotionStreamer.swift */,
 				B5B6001CD9DB00001AE02963 /* LiveWorkout.swift */,
 				2790943CE16FEC60B0C57995 /* AnurjaWatchApp.swift */,
@@ -258,6 +265,8 @@
 		5359DFC80A6A100AA9082E55 /* AnurjaWatchWidget */ = {
 			isa = PBXGroup;
 			children = (
+				B5B6A00000090000000000A1 /* PrivacyInfo.xcprivacy */,
+				B5B6A00000070000000000A1 /* PrivacyInfo.xcprivacy */,
 				F9B11CADAD7B6161EEC7A49C /* AnurjaWatchWidget.swift */,
 			);
 			path = AnurjaWatchWidget;
@@ -526,6 +535,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B5B6A00000090000000000A2 /* PrivacyInfo.xcprivacy in Resources */,
 				8305743505C225CE3F8A4126 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -534,6 +544,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B5B6A00000050000000000A2 /* PrivacyInfo.xcprivacy in Resources */,
 				FED4A64A655150C16BFD240D /* Assets.xcassets in Resources */,
 				4ECD095AF8744A493DD549F4 /* Localizable.xcstrings in Resources */,
 			);
@@ -543,6 +554,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B5B6A00000070000000000A2 /* PrivacyInfo.xcprivacy in Resources */,
 				562AB83B3FABF7E4B3C0FC9F /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

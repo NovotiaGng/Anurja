@@ -12,7 +12,101 @@ final class FlowUITests: XCTestCase {
     }
 
     func testWalkthrough() {
-        // Onboarding: Everyday Fitness, goal, about you, schedule, health check, privacy, plan.
+        onboard()
+
+        // Train → free workout → log a set → finish with effort → summary.
+        openTab("Train")
+        app.buttons["Start a workout"].tap()
+        let start = app.buttons["Start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 4))
+        reveal(start)
+        start.tap()
+        let pick = app.buttons["Log a different exercise"]
+        XCTAssertTrue(pick.waitForExistence(timeout: 6))
+        pick.tap()
+        let squat = app.buttons["Goblet squat"]
+        XCTAssertTrue(squat.waitForExistence(timeout: 4))
+        squat.tap()
+        let logSet = app.buttons["Log set"]
+        XCTAssertTrue(logSet.waitForExistence(timeout: 4))
+        logSet.tap()
+        XCTAssertTrue(app.staticTexts["Logged sets"].waitForExistence(timeout: 4))
+        app.buttons["Finish"].tap()
+        let save = app.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 4))
+        save.tap()
+        XCTAssertTrue(app.staticTexts["Nice work!"].waitForExistence(timeout: 6))
+        app.buttons["Done"].tap()
+
+        // Nutrition → log water.
+        openTab("Nutrition")
+        let water = app.buttons["+250 ml"]
+        XCTAssertTrue(water.waitForExistence(timeout: 4))
+        water.tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "250 of")).firstMatch.waitForExistence(timeout: 4))
+
+        // More → Privacy → delete all data returns to onboarding.
+        openTab("More")
+        app.buttons["Privacy and your data"].tap()
+        let delete = app.buttons["Delete all my data"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 4))
+        delete.tap()
+        let confirm = app.buttons["Delete everything"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 4))
+        confirm.tap()
+        XCTAssertTrue(app.buttons["Begin your journey"].waitForExistence(timeout: 6))
+    }
+
+    func testCameraSetup() {
+        onboard()
+        openTab("Train")
+        let hub = app.buttons["Camera rep counting"]
+        reveal(hub)
+        hub.tap()
+        // The simulator has no camera, so the app must say so and keep manual logging.
+        XCTAssertTrue(app.staticTexts["Camera rep counting is not available on this device. You can still log every set by hand."].waitForExistence(timeout: 4))
+        let squat = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Bodyweight squat")).firstMatch
+        XCTAssertTrue(squat.waitForExistence(timeout: 4))
+        squat.tap()
+        XCTAssertTrue(app.staticTexts["Where to put your phone"].waitForExistence(timeout: 4))
+        let framing = app.staticTexts["Step 5. Your whole body, head to feet, must be in the frame. Good light helps."]
+        reveal(framing)
+        XCTAssertTrue(framing.exists)
+        XCTAssertTrue(app.buttons["Start counting"].exists)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let privacy = app.buttons["Camera and video"]
+        reveal(privacy)
+        privacy.tap()
+        XCTAssertTrue(app.navigationBars["Camera and video"].waitForExistence(timeout: 4))
+    }
+
+    func testCoachSharing() {
+        onboard()
+        openTab("More")
+        app.buttons["Sharing with your coach"].tap()
+        // Sharing starts only after Sign in with Apple, which a UI test cannot complete.
+        XCTAssertTrue(app.navigationBars["Sharing"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["Sign in with Apple"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["Your data goes to your own private iCloud, only after you turn syncing on. Anurja's team cannot read it."].exists)
+        XCTAssertFalse(app.buttons["Invite a coach or trainer"].exists)
+    }
+
+    func testHindiLaunch() {
+        app.terminate()
+        app.launchArguments = ["-AnurjaInMemoryStore", "-AppleLanguages", "(hi)", "-AppleLocale", "hi_IN"]
+        app.launch()
+        XCTAssertTrue(app.buttons["अपनी यात्रा शुरू करें"].waitForExistence(timeout: 5))
+    }
+
+    func testTamilLaunch() {
+        app.terminate()
+        app.launchArguments = ["-AnurjaInMemoryStore", "-AppleLanguages", "(ta)", "-AppleLocale", "ta_IN"]
+        app.launch()
+        XCTAssertTrue(app.buttons["உங்கள் பயணத்தைத் தொடங்குங்கள்"].waitForExistence(timeout: 5))
+    }
+
+    /// Onboarding: Everyday Fitness, goal, about you, schedule, health check, privacy, plan.
+    private func onboard() {
         let begin = app.buttons["Begin your journey"]
         XCTAssertTrue(begin.waitForExistence(timeout: 8))
         begin.tap()
@@ -38,64 +132,14 @@ final class FlowUITests: XCTestCase {
         next()
         XCTAssertTrue(app.staticTexts["Your starter plan"].waitForExistence(timeout: 4))
         app.buttons["Start training"].tap()
-
-        // Train → free workout → log a set → finish with effort → summary.
-        let trainTab = app.tabBars.buttons["Train"]
-        XCTAssertTrue(trainTab.waitForExistence(timeout: 8))
-        trainTab.tap()
-        app.buttons["Start a workout"].tap()
-        let start = app.buttons["Start"]
-        XCTAssertTrue(start.waitForExistence(timeout: 4))
-        reveal(start)
-        start.tap()
-        let pick = app.buttons["Log a different exercise"]
-        XCTAssertTrue(pick.waitForExistence(timeout: 6))
-        pick.tap()
-        let squat = app.buttons["Goblet squat"]
-        XCTAssertTrue(squat.waitForExistence(timeout: 4))
-        squat.tap()
-        let logSet = app.buttons["Log set"]
-        XCTAssertTrue(logSet.waitForExistence(timeout: 4))
-        logSet.tap()
-        XCTAssertTrue(app.staticTexts["Logged sets"].waitForExistence(timeout: 4))
-        app.buttons["Finish"].tap()
-        let save = app.buttons["Save"]
-        XCTAssertTrue(save.waitForExistence(timeout: 4))
-        save.tap()
-        XCTAssertTrue(app.staticTexts["Nice work!"].waitForExistence(timeout: 6))
-        app.buttons["Done"].tap()
-
-        // Nutrition → log water.
-        app.tabBars.buttons["Nutrition"].tap()
-        let water = app.buttons["+250 ml"]
-        XCTAssertTrue(water.waitForExistence(timeout: 4))
-        water.tap()
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "250 of")).firstMatch.waitForExistence(timeout: 4))
-
-        // More → Privacy → delete all data returns to onboarding.
-        app.tabBars.buttons["More"].tap()
-        app.buttons["Privacy and your data"].tap()
-        let delete = app.buttons["Delete all my data"]
-        XCTAssertTrue(delete.waitForExistence(timeout: 4))
-        delete.tap()
-        let confirm = app.buttons["Delete everything"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 4))
-        confirm.tap()
-        XCTAssertTrue(app.buttons["Begin your journey"].waitForExistence(timeout: 6))
     }
 
-    func testHindiLaunch() {
-        app.terminate()
-        app.launchArguments = ["-AnurjaInMemoryStore", "-AppleLanguages", "(hi)", "-AppleLocale", "hi_IN"]
-        app.launch()
-        XCTAssertTrue(app.buttons["अपनी यात्रा शुरू करें"].waitForExistence(timeout: 5))
-    }
-
-    func testTamilLaunch() {
-        app.terminate()
-        app.launchArguments = ["-AnurjaInMemoryStore", "-AppleLanguages", "(ta)", "-AppleLocale", "ta_IN"]
-        app.launch()
-        XCTAssertTrue(app.buttons["உங்கள் பயணத்தைத் தொடங்குங்கள்"].waitForExistence(timeout: 5))
+    /// iPhone shows a tab bar; iPad shows the same tabs as a sidebar.
+    private func openTab(_ name: String) {
+        let tab = app.tabBars.buttons[name]
+        let sidebarItem = app.staticTexts.matching(NSPredicate(format: "label == %@", name)).element(boundBy: 0)
+        XCTAssertTrue(tab.waitForExistence(timeout: 8) || sidebarItem.exists, "No \(name) tab")
+        (tab.exists ? tab : sidebarItem).tap()
     }
 
     private func next() {

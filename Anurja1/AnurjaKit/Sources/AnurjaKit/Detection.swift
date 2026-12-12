@@ -535,3 +535,21 @@ public struct LabelledRecording: Codable, Hashable, Identifiable, Sendable {
         return windows
     }
 }
+
+// MARK: - Camera frame rate
+
+/// How hard the camera runs (spec 8.6 "Limits"): full rate while the phone
+/// is cool, lower in long sessions and when it heats up.
+public enum CameraFrameRate {
+    public enum Thermal: Int, Sendable { case nominal, fair, serious, critical }
+
+    public static let longSession: TimeInterval = 10 * 60
+
+    public static func target(thermal: Thermal, runningFor seconds: TimeInterval) -> Int {
+        switch thermal {
+        case .critical: 10
+        case .serious: 15
+        case .nominal, .fair: seconds >= longSession ? 20 : 30
+        }
+    }
+}

@@ -3,6 +3,7 @@ import AVFoundation
 import CoreML
 import Observation
 import SwiftUI
+import UIKit
 
 /// Finds the 33 body landmarks in one camera frame. The frame is not kept:
 /// the estimator reads it and lets it go, and only the landmarks leave.
@@ -36,6 +37,20 @@ final class CameraDetection: ExerciseDetectionService {
     @ObservationIgnored private let queue = DispatchQueue(label: "com.novotia.anurja.camera")
     @ObservationIgnored private var frameSink: FrameSink?
     @ObservationIgnored private var configured = false
+    @ObservationIgnored private var camera: AVCaptureDevice?
+    @ObservationIgnored private var governor: Task<Void, Never>?
+    @ObservationIgnored private var cameraStarted = Date()
+    @ObservationIgnored private var framesSinceCheck = 0
+    /// Measured while the camera runs, for checking sustained detection on a
+    /// device (shown in debug builds).
+    private(set) var diagnostics = Diagnostics()
+
+    struct Diagnostics: Equatable {
+        var targetFramesPerSecond = 30
+        var processedFramesPerSecond = 0.0
+        var thermal = ProcessInfo.ThermalState.nominal
+        var batteryUsedPercent: Double?
+    }
     /// Data collection mode keeps the landmarks (never the video) for a
     /// labelled recording.
     @ObservationIgnored private(set) var collected: (frames: [PoseFrame], motion: [MotionSample])?
@@ -109,6 +124,7 @@ final class CameraDetection: ExerciseDetectionService {
             landmarks = []
             return
         }
+        framesSinceCheck += 1
         landmarks = frame.image
         session.add(frame)
         collected?.frames.append(frame)
@@ -145,9 +161,51 @@ final class CameraDetection: ExerciseDetectionService {
             }
         }
         isCameraInUse = capture.isRunning
+        if isCameraInUse { startGovernor() }
+    }
+
+    /// Every 10 seconds: measure the processed frame rate, read the thermal
+    /// state and battery, and set the camera's frame rate to match.
+    private func startGovernor() {
+        governor?.cancel()
+        cameraStarted = Date()
+        framesSinceCheck = 0
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        let startBattery = UIDevice.current.batteryLevel
+        governor = Task { @MainActor in
+            var last = Date()
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(10))
+                let now = Date()
+                let thermal = ProcessInfo.processInfo.thermalState
+                diagnostics.processedFramesPerSecond = Double(framesSinceCheck) / now.timeIntervalSince(last)
+                diagnostics.thermal = thermal
+                let battery = UIDevice.current.batteryLevel
+                diagnostics.batteryUsedPercent = startBattery >= 0 && battery >= 0 ? Double(startBattery - battery) * 100 : nil
+                framesSinceCheck = 0
+                last = now
+                let level = CameraFrameRate.Thermal(rawValue: thermal.rawValue) ?? .critical
+                setFrameRate(CameraFrameRate.target(thermal: level, runningFor: now.timeIntervalSince(cameraStarted)))
+            }
+        }
+    }
+
+    private func setFrameRate(_ fps: Int) {
+        guard fps != diagnostics.targetFramesPerSecond, let camera else { return }
+        diagnostics.targetFramesPerSecond = fps
+        nonisolated(unsafe) let device = camera
+        queue.async {
+            guard (try? device.lockForConfiguration()) != nil else { return }
+            device.activeVideoMinFrameDuration = CMTime(value: 1, timescale: CMTimeScale(fps))
+            device.activeVideoMaxFrameDuration = CMTime(value: 1, timescale: CMTimeScale(fps))
+            device.unlockForConfiguration()
+        }
     }
 
     private func stopCamera() {
+        governor?.cancel()
+        governor = nil
+        UIDevice.current.isBatteryMonitoringEnabled = false
         nonisolated(unsafe) let capture = capture
         queue.async { capture.stopRunning() }
         isCameraInUse = false
@@ -162,8 +220,10 @@ final class CameraDetection: ExerciseDetectionService {
         if let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) ?? AVCaptureDevice.default(for: .video),
            let input = try? AVCaptureDeviceInput(device: camera), capture.canAddInput(input) {
             capture.addInput(input)
+            self.camera = camera
             if (try? camera.lockForConfiguration()) != nil {
                 camera.activeVideoMinFrameDuration = CMTime(value: 1, timescale: 30)
+                camera.activeVideoMaxFrameDuration = CMTime(value: 1, timescale: 30)
                 camera.unlockForConfiguration()
             }
         }

@@ -64,7 +64,7 @@ final class HomeKitEnvironment: NSObject, HomeEnvironmentService, HMHomeManagerD
             for room in home.rooms {
                 rooms.append(HomeRoom(id: room.uniqueIdentifier.uuidString, name: room.name, conditions: await conditions(in: room)))
             }
-            let scenes = home.actionSets.map { HomeScene(id: $0.uniqueIdentifier.uuidString, name: $0.name) }
+            let scenes = home.actionSets.filter(Self.isSafe).map { HomeScene(id: $0.uniqueIdentifier.uuidString, name: $0.name) }
             places.append(HomePlace(id: home.uniqueIdentifier.uuidString, name: home.name, kind: .home, rooms: rooms, scenes: scenes))
         }
         return places
@@ -92,9 +92,23 @@ final class HomeKitEnvironment: NSObject, HomeEnvironmentService, HMHomeManagerD
         return found ? conditions : nil
     }
 
+    /// Scenes that touch locks, doors, windows, security systems or cameras
+    /// are never offered or run from Anurja (spec 13, home security).
+    private static let protectedServices: Set<String> = [
+        HMServiceTypeLockMechanism, HMServiceTypeLockManagement, HMServiceTypeGarageDoorOpener, HMServiceTypeDoor,
+        HMServiceTypeWindow, HMServiceTypeSecuritySystem, HMServiceTypeCameraControl, HMServiceTypeCameraRTPStreamManagement, HMServiceTypeDoorbell
+    ]
+
+    private static func isSafe(_ scene: HMActionSet) -> Bool {
+        scene.actions.allSatisfy { action in
+            guard let write = action as? HMCharacteristicWriteAction<NSCopying> else { return false }
+            return !protectedServices.contains(write.characteristic.service?.serviceType ?? "")
+        }
+    }
+
     func run(sceneID: String, placeID: String) async throws {
         guard let home = manager?.homes.first(where: { $0.uniqueIdentifier.uuidString == placeID }),
-              let scene = home.actionSets.first(where: { $0.uniqueIdentifier.uuidString == sceneID }) else {
+              let scene = home.actionSets.first(where: { $0.uniqueIdentifier.uuidString == sceneID }), Self.isSafe(scene) else {
             throw CocoaError(.featureUnsupported)
         }
         try await home.executeActionSet(scene)

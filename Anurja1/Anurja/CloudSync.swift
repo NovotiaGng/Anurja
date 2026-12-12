@@ -115,7 +115,7 @@ final class CloudKitSync: SyncService {
         saved.isSyncEnabled = true
         startEngine()
         engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: zoneID))])
-        engine?.state.add(pendingRecordZoneChanges: store.keys().map { .saveRecord(recordID(kind: $0.kind, key: $0.key)) })
+        engine?.state.add(pendingRecordZoneChanges: store.keys().compactMap { recordID(kind: $0.kind, key: $0.key).map { .saveRecord($0) } })
         updateState()
         persist()
     }
@@ -137,27 +137,24 @@ final class CloudKitSync: SyncService {
     // MARK: Changes
 
     func enqueueSave(kind: StoreKind, key: String) {
-        engine?.state.add(pendingRecordZoneChanges: [.saveRecord(recordID(kind: kind, key: key))])
+        guard let id = recordID(kind: kind, key: key) else { return }
+        engine?.state.add(pendingRecordZoneChanges: [.saveRecord(id)])
         updateState()
     }
 
     func enqueueDeletion(kind: StoreKind, key: String) {
-        let id = recordID(kind: kind, key: key)
+        guard let id = recordID(kind: kind, key: key) else { return }
         saved.systemFields[id.recordName] = nil
         engine?.state.add(pendingRecordZoneChanges: [.deleteRecord(id)])
         updateState()
     }
 
-    /// Record names are the kind plus the key in URL-safe base64, so any key
-    /// (a favourite meal's name, say) is a valid CloudKit name.
-    private func recordID(kind: StoreKind, key: String) -> CKRecord.ID {
-        let encoded = Data(key.utf8).base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
-        return CKRecord.ID(recordName: "\(kind.rawValue).\(encoded)", zoneID: zoneID)
+    private func recordID(kind: StoreKind, key: String) -> CKRecord.ID? {
+        SyncRecordName.name(kind: kind, key: key).map { CKRecord.ID(recordName: $0, zoneID: zoneID) }
     }
 
     private func makeRecord(_ id: CKRecord.ID) -> CKRecord? {
-        guard let kindName = id.recordName.split(separator: ".").first, let kind = StoreKind(rawValue: String(kindName)),
-              let key = keyOf(id), let local = store.record(kind: kind, key: key) else { return nil }
+        guard let (kind, key) = SyncRecordName.parse(id.recordName), let local = store.record(kind: kind, key: key) else { return nil }
         let record = saved.systemFields[id.recordName].flatMap(Self.decodeSystemFields) ?? CKRecord(recordType: "Item", recordID: id)
         record["kind"] = kind.rawValue
         record["key"] = key
@@ -304,9 +301,8 @@ extension CloudKitSync: CKSyncEngineDelegate {
         case .fetchedRecordZoneChanges(let changes):
             changes.modifications.forEach { apply($0.record) }
             for deletion in changes.deletions where deletion.recordID.zoneID == zoneID {
-                guard let kindName = deletion.recordID.recordName.split(separator: ".").first, let kind = StoreKind(rawValue: String(kindName)) else { continue }
                 saved.systemFields[deletion.recordID.recordName] = nil
-                if let key = keyOf(deletion.recordID) { store.deleteRemote(kind: kind, key: key) }
+                if let (kind, key) = SyncRecordName.parse(deletion.recordID.recordName) { store.deleteRemote(kind: kind, key: key) }
             }
             if !changes.modifications.isEmpty || !changes.deletions.isEmpty { onRemoteChange?() }
         case .sentRecordZoneChanges(let sent):
@@ -345,13 +341,6 @@ extension CloudKitSync: CKSyncEngineDelegate {
         return await CKSyncEngine.RecordZoneChangeBatch(pendingChanges: pending) { id in
             await self.makeRecord(id)
         }
-    }
-
-    private func keyOf(_ id: CKRecord.ID) -> String? {
-        guard let dot = id.recordName.firstIndex(of: ".") else { return nil }
-        var encoded = String(id.recordName[id.recordName.index(after: dot)...]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
-        while encoded.count % 4 != 0 { encoded += "=" }
-        return Data(base64Encoded: encoded).flatMap { String(data: $0, encoding: .utf8) }
     }
 }
 
