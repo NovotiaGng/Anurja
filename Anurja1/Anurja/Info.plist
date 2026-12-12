@@ -31,16 +31,23 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Anurja uses the camera to recognise your meals and to check your exercise form. Photos and video are processed on your device.</string>
+	<string>Anurja uses the camera to count your reps and to scan QR codes on gym equipment. Video is processed on your device and is not saved unless you agree.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Anurja reads glucose, steps, distance, heart rate, active calories and sleep to explain your meal patterns and track your walks.</string>
+	<string>Anurja reads your workouts, heart rate, heart rate variability, sleep, steps and other vitals you allow, to show your trends and readiness.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
-	<key>UIUserInterfaceStyle</key>
-	<string>Light</string>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
 </dict>
 </plist>

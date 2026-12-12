@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 extension Color {
     init(hex: UInt32) {
@@ -8,18 +11,30 @@ extension Color {
         self.init(red: red, green: green, blue: blue)
     }
 
-    static let cream = Color(hex: 0xFAF3EB)
+    /// A colour with a light and a dark variant. watchOS is always dark.
+    init(light: UInt32, dark: UInt32) {
+        #if os(iOS)
+        self.init(uiColor: UIColor { traits in
+            let hex = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        })
+        #else
+        self.init(hex: dark)
+        #endif
+    }
+
+    static let cream = Color(light: 0xFAF3EB, dark: 0x17130F)
+    static let card = Color(light: 0xFFFFFF, dark: 0x251E1A)
     static let terracotta = Color(hex: 0xAA5A43)
-    static let maroon = Color(hex: 0x7A1F2B)
-    static let forest = Color(hex: 0x3B5B4B)
-    static let sage = Color(hex: 0x5E7466)
-    static let sand = Color(hex: 0xEEE2D6)
-    static let blush = Color(hex: 0xE0BBA8)
-    static let ink = Color(hex: 0x2E241F)
-    static let muted = Color(hex: 0x8A7B70)
-    static let pillGreen = Color(hex: 0x24382E)
+    static let terracottaText = Color(light: 0xAA5A43, dark: 0xE39478)
+    static let maroon = Color(light: 0x7A1F2B, dark: 0xE8949E)
+    static let forest = Color(light: 0x3B5B4B, dark: 0x9CC7AE)
+    static let sage = Color(light: 0x5E7466, dark: 0x8FA597)
+    static let sand = Color(light: 0xEEE2D6, dark: 0x3A2F28)
+    static let blush = Color(light: 0xE0BBA8, dark: 0x5C3B30)
+    static let ink = Color(light: 0x2E241F, dark: 0xF4EBE3)
+    static let muted = Color(light: 0x6F6157, dark: 0xB5A69A)
     static let warmMid = Color(hex: 0xD9A68F)
-    static let heroStart = Color(hex: 0xF7EBC8)
-    static let heroEnd = Color(hex: 0xE8D4A8)
-    static let paleDisc = Color(hex: 0xF5EDE2)
+    static let amber = Color(light: 0x9A6A00, dark: 0xF0C060)
+    static let alert = Color(light: 0xA3262E, dark: 0xF08A8F)
 }

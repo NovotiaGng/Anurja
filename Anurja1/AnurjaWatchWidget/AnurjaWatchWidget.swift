@@ -1,85 +1,72 @@
-import WidgetKit
+import AnurjaKit
 import SwiftUI
+import WidgetKit
 
-struct WatchGlucoseEntry: TimelineEntry {
+struct WatchGlanceEntry: TimelineEntry {
     var date: Date
-    var snapshot: GlucoseSnapshot?
+    var snapshot: GlanceSnapshot?
 }
 
-struct WatchGlucoseProvider: TimelineProvider {
-    func placeholder(in context: Context) -> WatchGlucoseEntry {
-        WatchGlucoseEntry(date: Date(), snapshot: .demo)
+struct WatchGlanceProvider: TimelineProvider {
+    private let store: any GlanceStore = AppGroupGlanceStore()
+
+    func placeholder(in context: Context) -> WatchGlanceEntry {
+        WatchGlanceEntry(date: Date(), snapshot: nil)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (WatchGlucoseEntry) -> Void) {
-        let snapshot: GlucoseSnapshot? = context.isPreview ? .demo : nil
-        completion(WatchGlucoseEntry(date: Date(), snapshot: snapshot))
+    func getSnapshot(in context: Context, completion: @escaping (WatchGlanceEntry) -> Void) {
+        completion(WatchGlanceEntry(date: Date(), snapshot: store.load()))
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<WatchGlucoseEntry>) -> Void) {
-        let entry = WatchGlucoseEntry(date: Date(), snapshot: nil)
-        completion(Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(15 * 60))))
+    func getTimeline(in context: Context, completion: @escaping (Timeline<WatchGlanceEntry>) -> Void) {
+        completion(Timeline(entries: [WatchGlanceEntry(date: Date(), snapshot: store.load())], policy: .after(Date().addingTimeInterval(30 * 60))))
     }
 }
 
-struct WatchGlucoseWidget: Widget {
+/// Readiness complication.
+struct WatchReadinessWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "AnurjaWatchGlucose", provider: WatchGlucoseProvider()) { entry in
+        StaticConfiguration(kind: "AnurjaWatchReadiness", provider: WatchGlanceProvider()) { entry in
             WatchComplicationView(entry: entry)
         }
-        .configurationDisplayName(Text("Glucose"))
-        .description(Text("Your latest glucose and time in range."))
-        .supportedFamilies([.accessoryCircular, .accessoryRectangular])
+        .configurationDisplayName(Text("Readiness"))
+        .description(Text("Today's readiness and next session."))
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 
 struct WatchComplicationView: View {
     @Environment(\.widgetFamily) private var family
-    var entry: WatchGlucoseEntry
+    var entry: WatchGlanceEntry
 
     var body: some View {
         Group {
-            if let snapshot = entry.snapshot {
-                switch family {
-                case .accessoryRectangular:
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Anurja")
-                                .font(.caption2)
-                            Text("\(Int(snapshot.value.rounded()).formatted()) mg/dL")
-                                .font(.headline)
-                                .minimumScaleFactor(0.6)
-                                .lineLimit(1)
-                        }
-                        Spacer(minLength: 4)
-                        Image(systemName: snapshot.trendSymbol)
-                    }
-                default:
-                    VStack(spacing: 0) {
-                        Image(systemName: snapshot.trendSymbol)
-                            .font(.system(size: 10, weight: .semibold))
-                        Text(Int(snapshot.value.rounded()).formatted())
-                            .font(.system(size: 16, weight: .bold))
-                            .minimumScaleFactor(0.5)
-                            .lineLimit(1)
-                    }
+            switch family {
+            case .accessoryCircular:
+                if let score = entry.snapshot?.readinessScore {
+                    Gauge(value: Double(score), in: 0...100) { Text("Ready") } currentValueLabel: { Text("\(score)") }
+                        .gaugeStyle(.accessoryCircular)
+                } else {
+                    Image(systemName: "figure.run").accessibilityLabel(Text("Anurja"))
                 }
-            } else {
-                Text("Open Anurja")
-                    .font(.caption)
-                    .minimumScaleFactor(0.6)
-                    .multilineTextAlignment(.center)
+            case .accessoryInline:
+                Text(entry.snapshot?.readinessScore.map { String(localized: "Readiness \($0)") } ?? String(localized: "Anurja"))
+            default:
+                VStack(alignment: .leading) {
+                    Text(entry.snapshot?.readinessScore.map { String(localized: "Readiness \($0)") } ?? String(localized: "Readiness not set"))
+                        .font(.headline)
+                    Text(entry.snapshot?.nextSessionName.map { String(localized: "Next: \($0)") } ?? String(localized: "No session planned"))
+                        .font(.caption)
+                }
             }
         }
-        .containerBackground(for: .widget) {
-            Color.cream
-        }
+        .containerBackground(for: .widget) { Color.cream }
     }
 }
 
 @main
 struct AnurjaWatchWidgetBundle: WidgetBundle {
     var body: some Widget {
-        WatchGlucoseWidget()
+        WatchReadinessWidget()
     }
 }

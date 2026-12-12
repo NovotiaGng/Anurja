@@ -24,7 +24,7 @@ extension View {
     func anurjaCard(padding: CGFloat = 15) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Color.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .stroke(Color.sand, lineWidth: 1)
@@ -169,10 +169,27 @@ struct FilledChip: View {
 
 struct OptionRow: View {
     var symbol: String
-    var title: LocalizedStringKey
-    var subtitle: LocalizedStringKey
+    var title: Text
+    var subtitle: Text?
     var selected: Bool
     var action: () -> Void
+
+    init(symbol: String, title: LocalizedStringKey, subtitle: LocalizedStringKey, selected: Bool, action: @escaping () -> Void) {
+        self.init(symbol: symbol, title: Text(title), subtitle: Text(subtitle), selected: selected, action: action)
+    }
+
+    /// For text that is already localised, such as an enum label.
+    init(symbol: String, label: String, selected: Bool, action: @escaping () -> Void) {
+        self.init(symbol: symbol, title: Text(verbatim: label), subtitle: nil, selected: selected, action: action)
+    }
+
+    private init(symbol: String, title: Text, subtitle: Text?, selected: Bool, action: @escaping () -> Void) {
+        self.symbol = symbol
+        self.title = title
+        self.subtitle = subtitle
+        self.selected = selected
+        self.action = action
+    }
 
     var body: some View {
         Button(action: action) {
@@ -184,14 +201,16 @@ struct OptionRow: View {
                     .background(Color.blush.opacity(0.6), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
+                    title
                         .scaledFont(size: 17, weight: .bold)
                         .foregroundStyle(Color.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(subtitle)
-                        .scaledFont(size: 13)
-                        .foregroundStyle(Color.muted)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if let subtitle {
+                        subtitle
+                            .scaledFont(size: 13)
+                            .foregroundStyle(Color.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 8)
                 ZStack {
@@ -208,15 +227,14 @@ struct OptionRow: View {
                 .accessibilityHidden(true)
             }
             .padding(12)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(Color.card, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 26, style: .continuous)
                     .stroke(selected ? Color.terracotta : Color.clear, lineWidth: 2)
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(title))
-        .accessibilityHint(Text(subtitle))
+        .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -246,7 +264,7 @@ struct SegmentedTabs<Option: Hashable>: View {
                         .background {
                             if selection == option {
                                 Capsule()
-                                    .fill(Color.white)
+                                    .fill(Color.card)
                                     .matchedGeometryEffect(id: "segment", in: space)
                             }
                         }
@@ -307,20 +325,14 @@ struct SunburstMark: View {
 struct ScreenHeader: View {
     var title: LocalizedStringKey
     var subtitle: LocalizedStringKey?
-    var showsProfile: Bool = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top, spacing: 12) {
-                Text(title)
-                    .scaledFont(size: 34, weight: .bold, relativeTo: .largeTitle)
-                    .foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if showsProfile {
-                    ProfileButton()
-                }
-            }
+            Text(title)
+                .scaledFont(size: 34, weight: .bold, relativeTo: .largeTitle)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 Text(subtitle)
                     .scaledFont(size: 15)
@@ -331,27 +343,9 @@ struct ScreenHeader: View {
     }
 }
 
-struct ProfileButton: View {
-    @EnvironmentObject private var state: AppState
-
-    var body: some View {
-        NavigationLink {
-            PushedPage { ProfileView() }
-        } label: {
-            Image(systemName: "person")
-                .font(.system(size: 22, weight: .medium))
-                .foregroundStyle(Color.white)
-                .frame(width: 52, height: 52)
-                .background(Color.terracotta, in: Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Profile"))
-    }
-}
-
 struct DisclaimerText: View {
     var body: some View {
-        Text("Anurja is not a medical device and does not give dosing advice. Always follow your care team's guidance.")
+        Text("Anurja gives general fitness guidance, not medical advice. Check with a doctor before you start if you have a health condition, and stop if you feel pain, dizziness or chest discomfort.")
             .scaledFont(size: 12)
             .foregroundStyle(Color.muted)
             .fixedSize(horizontal: false, vertical: true)
@@ -376,7 +370,7 @@ struct StepperRow: View {
             Button(action: decrease) {
                 Image(systemName: "minus")
                     .frame(width: 44, height: 44)
-                    .background(Color.white, in: Circle())
+                    .background(Color.card, in: Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(decreaseLabel))
@@ -387,7 +381,7 @@ struct StepperRow: View {
             Button(action: increase) {
                 Image(systemName: "plus")
                     .frame(width: 44, height: 44)
-                    .background(Color.white, in: Circle())
+                    .background(Color.card, in: Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(increaseLabel))
@@ -400,26 +394,4 @@ func sleepLabel(_ hours: Double) -> String {
     let whole = totalMinutes / 60
     let minutes = totalMinutes % 60
     return String(localized: "\(whole) h \(minutes) m")
-}
-
-func trendWord(for symbol: String) -> String {
-    switch symbol {
-    case "arrow.up.right": String(localized: "Rising")
-    case "arrow.down.right": String(localized: "Falling")
-    default: String(localized: "Steady")
-    }
-}
-
-/// Onboarding palette (light sage, leaf green) from the redesigned setup steps.
-extension Color {
-    static let mist = Color(hex: 0xF1F4F0)
-    static let leaf = Color(hex: 0x3D7A4C)
-    static let deepInk = Color(hex: 0x141C17)
-    static let fieldGray = Color(hex: 0xEEEFEA)
-    static let tileGreen = Color(hex: 0xE0F0E3)
-    static let tileBlue = Color(hex: 0xDDE7F6)
-    static let tilePurple = Color(hex: 0xE7E3F8)
-    static let tileOrange = Color(hex: 0xF9E2D5)
-    static let lime = Color(hex: 0xE5F6B8)
-    static let water = Color(hex: 0x3F6E9C)
 }

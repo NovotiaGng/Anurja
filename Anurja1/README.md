@@ -1,60 +1,59 @@
 # Anurja
 
-Anurja is a native SwiftUI app for people recently diagnosed with diabetes. It explains meal and activity patterns in a calm voice, suggests what to do when glucose leaves the target range, and never gives medication or insulin dosing advice.
+Anurja is a native SwiftUI training and health monitoring app for athletes, coaches, trainers and everyday fitness users. The product spec is [`docs/ANURJA_SPEC.md`](../docs/ANURJA_SPEC.md); decisions are in [`docs/DECISIONS.md`](../docs/DECISIONS.md).
 
-Open `Anurja.xcodeproj` in Xcode 26 or later. The app targets iOS 17, portrait, iPhone only. The paired watch app targets watchOS 10. There are no third-party packages.
+Open `Anurja.xcodeproj` in Xcode 26 or later. The app targets iOS 17 on iPhone and iPad, in light and dark mode. The paired watch app targets watchOS 10. All code is Swift.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `AnurjaKit/` | Swift package shared by every target: models, the sport, training, program, exercise, equipment and food libraries, the workout recorder, and the service protocols with their stand-ins. Unit tests in `AnurjaKit/Tests`. |
+| `Anurja/` | iPhone and iPad app: screens, `AppModel`, App Intents, the ActivityKit controller. |
+| `AnurjaWidget/` | Home Screen and Lock Screen widgets, and the workout Live Activity. |
+| `AnurjaWatch/`, `AnurjaWatchWidget/` | Watch app (set logging with the Digital Crown, rest timer with haptics, readiness glance) and complications. |
+| `Shared/` | Colours, the string catalog and the Live Activity attributes, compiled into every target. |
 
 ## App flow
 
 ```
-Landing → Let's learn your pattern (Watch + CGM) → Tell us about you (name, age, height, weight → BMI)
-→ Any allergies? → Do you take insulin? → Your prescribed medicine → You're all set → Dashboard (Home)
-Tabs: Home · Trends · Meals · Habits · Me
-  Meals  → Add meal → Food library → Review meal → Log insulin pop-up
-  Habits → Your next step (Next Goal, Remind me)
-  Me     → Profile page
+Welcome → Everyday Fitness or Athlete → goal or sport → about you → experience and schedule
+→ health check (doctor advice on any yes) → parental consent if under 18 → privacy consent → starter plan
+iPhone tabs: Today · Train · Nutrition · Trends · More
+iPad: a sidebar with the same sections plus the coach dashboard (Squad, Compare, Plan builder, Gym control)
 ```
 
-- **Home**: current glucose in mg/dL, Time in Target range, chart with an am/pm axis and a 12 hr / 24 hr / 1 week zoom, Est. GMI with a month-on-month comparison, Steps and Calories.
-- **Trends**: opens instantly from the tab bar; glucose trend in mg/dL with the same zoom, Time in Target range, average, Est. GMI, Highest peak and Lowest peak (value, time, ↑/↓ change in mg/dL, and the meal before a peak).
-- **Meals**: Add meal (food library with a search box and category drop-down), a Log insulin pop-up right below it (time, units, and whether it was before a meal, after a meal or around activity, matched automatically), Carbs today vs target, and How your meals landed (↑ mg/dL rise).
-- **Habits**: Your change right now, Your next step, Walk after lunch (pre-filled from step counting), Was it difficult?, fortnightly review, and 8 coached exercises.
-- **Me**: profile, medical info, targets (fasting 70–130 mg/dL, after meals < 180 mg/dL, carbs per day), devices.
-
-## Motion detection
-
-- **Exercise coach**: a guide figure and cues per exercise, with manual rep entry. Camera rep detection is not built yet (it goes behind `ExerciseDetectionService` in `Anurja/Boundaries.swift`). Exercises: bodyweight squat, chair sit-to-stand, split squat, knee-raise march, wall push-up, arm curl, overhead press, side arm raise.
-- **Walk after a meal**: steps, distance, energy and heart rate during the walk are read through `HealthDataProvider` (`Anurja/Boundaries.swift`).
+- **Today**: readiness with what drove it (or an empty state), today's session, weekly goals, water, room conditions.
+- **Train**: start or repeat a workout; libraries for sports, training types, programs, exercises (with substitutions) and equipment; QR and NFC equipment lookup; camera rep counting; history and personal bests.
+- **Workout**: records in all seven logging modes (sets/reps/load, distance and pace, intervals, pool laps, attempts, match, timed), then effort (RPE 1 to 10), notes and a summary with new bests and planned against done.
+- **Nutrition**: energy and protein ranges as general guidance, meals by slot, food search, favourites, water.
+- **Trends**: weekly training load and vitals against the person's own baseline.
+- **More**: profile and mode switch, connected devices, sharing, privacy (consents, CSV export, delete all data), Home view scenes, notifications with quiet hours.
 
 ## Targets
 
 | Scheme | Product | Bundle id |
 |---|---|---|
-| Anurja | iPhone app | `com.novotia.anurja` |
+| Anurja | iPhone and iPad app | `com.novotia.anurja` |
 | AnurjaWatch | watchOS app, embedded in the iPhone app | `com.novotia.anurja.watchkitapp` |
-| AnurjaWidget | Home and Lock Screen widget | `com.novotia.anurja.widget` |
+| AnurjaWidget | Widgets and Live Activity | `com.novotia.anurja.widget` |
 | AnurjaWatchWidget | Watch complications | `com.novotia.anurja.watchkitapp.widget` |
 
-Regenerate the project with [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`xcodegen generate`); `project.yml` is its source. The checked-in `Anurja.xcodeproj` already includes the new source files.
+Run the package tests with `swift test` in `AnurjaKit/`. `project.yml` describes the project for [XcodeGen](https://github.com/yonaskolb/XcodeGen); the checked-in `Anurja.xcodeproj` is kept in step with it by hand.
 
 ## Signing
 
-Set a Development Team on Anurja, AnurjaWatch, AnurjaWidget, and AnurjaWatchWidget before running on a device. The App Group `group.com.novotia.anurja` must be enabled for the iPhone app, the widget, the watch app, and the watch widget. HealthKit must be enabled on the iPhone app.
+Set a Development Team on all four targets before running on a device. The App Group `group.com.novotia.anurja` must be enabled for the iPhone app, the widget, the watch app and the watch widget. HealthKit must be enabled on the iPhone app.
 
 ## Info.plist
 
-- `NSCameraUsageDescription`: exercise form, processed on device.
-- `NSHealthShareUsageDescription`: glucose, steps, active calories and sleep.
-- Portrait only, light appearance, localizations `en`, `hi`, and `ta`.
+- `NSCameraUsageDescription`: rep counting and equipment QR codes, processed on device.
+- `NSHealthShareUsageDescription`: workouts and the vitals the person allows.
+- `NSSupportsLiveActivities`: the workout in progress.
+- iPhone portrait; iPad all orientations. Localisations `en`, `hi`, `ta`.
 
-## Decisions
+## Limitations (until Phases 5 and 6)
 
-- The gamified dashboard and the "What brings you here" choice were removed; everyone lands on Home after onboarding.
-- Est. GMI (Glucose Management Indicator, 3.31 + 0.02392 × mean mg/dL) replaces HbA1c and is stored once a month for the comparison.
-- BMI labels use the WHO Asian cut-offs (23 and 25).
-
-## Limitations
-
-- Anurja never suggests a dose.
-- New strings are in English; Hindi and Tamil fall back to English until translated in `Localizable.xcstrings`.
-- Health data, the phone–watch link and saved logs sit behind temporary stand-ins in `Anurja/Boundaries.swift` and `Shared/CompanionLink.swift` until the new backend lands: nothing is read from Health, nothing reaches the watch, and logs do not survive a relaunch.
+- Every service is a stand-in: data lives in memory and is gone after a relaunch; Apple Health, iCloud sharing, Home, NFC, QR scanning, Bluetooth and camera detection report "not available".
+- Strings added in Phase 4 are in English; Hindi and Tamil fall back to English until translated in `Shared/Localizable.xcstrings`.
+- Library content (sport, exercise and food names, cues) is English data.

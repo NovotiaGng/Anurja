@@ -7,52 +7,46 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A4A54E00002D0000D2057003 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E00002C0000D2055114 /* AnurjaKit */; };
+		A4A54E00002A0000D2051336 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E0000290000D204F447 /* AnurjaKit */; };
+		A4A54E0000270000D204B669 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E0000260000D204977A /* AnurjaKit */; };
+		A4A54E0000240000D204599C /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E0000230000D2043AAD /* AnurjaKit */; };
+		A4A54E0000210000D203FCCF /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
+		A4A54E0000200000D203DDE0 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
+		A4A54E00001F0000D203BEF1 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
+		A4A54E00001E0000D203A002 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
+		A4A54E00001C0000D2036224 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001B0000D2034335 /* Intents.swift */; };
+		A4A54E00001A0000D2032446 /* CoachViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000190000D2030557 /* CoachViews.swift */; };
+		A4A54E0000180000D202E668 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000170000D202C779 /* MoreView.swift */; };
+		A4A54E0000160000D202A88A /* TrendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000150000D202899B /* TrendsView.swift */; };
+		A4A54E0000140000D2026AAC /* NutritionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000130000D2024BBD /* NutritionView.swift */; };
+		A4A54E0000120000D2022CCE /* DetectionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000110000D2020DDF /* DetectionViews.swift */; };
+		A4A54E0000100000D201EEF0 /* WorkoutViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00000F0000D201D001 /* WorkoutViews.swift */; };
+		A4A54E00000E0000D201B112 /* TrainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00000D0000D2019223 /* TrainView.swift */; };
+		A4A54E00000C0000D2017334 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00000B0000D2015445 /* TodayView.swift */; };
+		A4A54E00000A0000D2013556 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000090000D2011667 /* OnboardingView.swift */; };
+		A4A54E0000080000D200F778 /* PreviewSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000070000D200D889 /* PreviewSamples.swift */; };
+		A4A54E0000060000D200B99A /* LiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000050000D2009AAB /* LiveActivity.swift */; };
+		A4A54E0000040000D2007BBC /* Labels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000030000D2005CCD /* Labels.swift */; };
+		A4A54E0000020000D2003DDE /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000010000D2001EEF /* AppModel.swift */; };
 		04E9E92E69320C9E37DA0EC9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FDA091E4779F38EDFC40C1F /* Theme.swift */; };
 		04EC4359EEB1E1B6A16D0718 /* FlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 165F1629CA99D279232162C2 /* FlowUITests.swift */; };
 		097BA427E61F89E6E0BB0D99 /* AnurjaWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A2EA17671B40D7FE601FDB3A /* AnurjaWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		157BE7CA70DD146F4E29E183 /* SharedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27978F2FD6689A4DD49EDDF1 /* SharedModels.swift */; };
-		1947CC523592E14C4732197F /* HabitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6198331983EFE66EFB559FB0 /* HabitsView.swift */; };
-		1F311CD31968B878F842E4B7 /* MealsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1553525C76496E4522D58DF5 /* MealsView.swift */; };
-		25CD7087829D68DD5BD9DE42 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 826DB4E87936E467AE64311E /* Profile.swift */; };
 		2E58CEEA62D09064207A9171 /* AnurjaWatchWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3DF328F3734478EC5C8D40F2 /* AnurjaWatchWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		3619A937EEFFA480CD79CDCA /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0162C4B4F396776CC2D32BE7 /* ProfileView.swift */; };
-		36BF87EDF59687E7FB45448F /* CompanionLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0095AB763AF30108ADB7EFF2 /* CompanionLink.swift */; };
 		39C6898E9442A6DF98C8DF24 /* AnurjaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8740C5E5595601702D88625 /* AnurjaWidget.swift */; };
 		3A9999E58DCAFFB3D19EEC30 /* AnurjaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB1AD3CA561DBB1B97FB9CA /* AnurjaApp.swift */; };
 		4815CE927B0DDD68CFD9AAD1 /* AnurjaWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2790943CE16FEC60B0C57995 /* AnurjaWatchApp.swift */; };
 		4DAC15234CC243DCA9EE8103 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BDF414911EE73A316DD87D4 /* Palette.swift */; };
 		4ECD095AF8744A493DD549F4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 289A6B248383111FD2126856 /* Localizable.xcstrings */; };
-		4F718FD3E1762B2FDD62CCEA /* SparklineChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971DA13517403084FB875C39 /* SparklineChart.swift */; };
 		562AB83B3FABF7E4B3C0FC9F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 289A6B248383111FD2126856 /* Localizable.xcstrings */; };
-		567B1DF19E957BFB97DEC4A1 /* Coach.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE9624B905DEFA657A4E9CCE /* Coach.swift */; };
-		5E630712E145EBC5E97A2D7B /* Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E2A478FE1363135F063730 /* Onboarding.swift */; };
-		6106DB98A20054D35BC6A780 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EE88A7D0245E9BEA7DF1303 /* AppState.swift */; };
 		61733B4CFA842D4059C44EA4 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BDF414911EE73A316DD87D4 /* Palette.swift */; };
 		61E8AADB1D565BA372DCEAC6 /* AnurjaWatchWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B11CADAD7B6161EEC7A49C /* AnurjaWatchWidget.swift */; };
-		62FA8DD973CF02306711EFD1 /* CompanionLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0095AB763AF30108ADB7EFF2 /* CompanionLink.swift */; };
-		69D2DE728420A1018A7252DE /* PreviewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B48AEC492E7950FE9A3670 /* PreviewData.swift */; };
-		6D384364B51E88D7561362E1 /* GlucoseEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC783D4CCF9E51EE7AD37484 /* GlucoseEntryView.swift */; };
-		78B1C972FEB37C6D23D4533A /* AddMealFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53D9A6C9AD30EA7DF3A4EF5 /* AddMealFlow.swift */; };
-		7C422E8FB37E530D963F053D /* SparklineChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971DA13517403084FB875C39 /* SparklineChart.swift */; };
-		7CFBDD02B6028CD2A5F1119A /* SharedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27978F2FD6689A4DD49EDDF1 /* SharedModels.swift */; };
-		7FDB4C9FF05E7E2A80D6F1D1 /* CompanionLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0095AB763AF30108ADB7EFF2 /* CompanionLink.swift */; };
-		81371CEFCCD60C8D8DBE2588 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9091C7DC1C98EFE7ADEEDA /* Models.swift */; };
 		8305743505C225CE3F8A4126 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 289A6B248383111FD2126856 /* Localizable.xcstrings */; };
-		842F8EC3E8363D4613F16553 /* SparklineChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971DA13517403084FB875C39 /* SparklineChart.swift */; };
 		86FF473EAC0C56D39AC10C04 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 33080C10611C01AA8A0D99BF /* PrivacyInfo.xcprivacy */; };
 		8F96B03EED46B7145A6547EB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 289A6B248383111FD2126856 /* Localizable.xcstrings */; };
 		A07D73AC9C320B8AD9463DE3 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BDF414911EE73A316DD87D4 /* Palette.swift */; };
-		A099D961AE0078ED389A4303 /* SparklineChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971DA13517403084FB875C39 /* SparklineChart.swift */; };
-		A77B6D1B619AF59FB9E97CA4 /* SharedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27978F2FD6689A4DD49EDDF1 /* SharedModels.swift */; };
 		AC7AF2AC55549D470AFD8672 /* AnurjaWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 53B4ED0FC389A6D3F13AA505 /* AnurjaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		B1426F27BC28C33C0AC019A9 /* CompanionLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0095AB763AF30108ADB7EFF2 /* CompanionLink.swift */; };
-		B44FA96E3A347393F3BA2FC4 /* FoodLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67B8B25A708FCB0BA6A6C558 /* FoodLibrary.swift */; };
-		C559065BF57E736D23A9A8A6 /* FoodLibraryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7E7D3F3F7B1884AE6EB159 /* FoodLibraryData.swift */; };
-		C65B4C1CA79A9A734518D7B6 /* SharedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27978F2FD6689A4DD49EDDF1 /* SharedModels.swift */; };
-		D3CD0A19DD8DD04163DCDEFA /* Boundaries.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06D4B076A45456C61E7B73AC /* Boundaries.swift */; };
-		D4674775CF1627651B193FE7 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F469BBA78D27676C104CA2E /* MainTabView.swift */; };
 		DEF5B03B2C71FB4E8773FB2A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 09E6153FF0A2D17808B66BAE /* Assets.xcassets */; };
-		E175CC03DA02216197DB4EE3 /* WatchHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CD91A1E5692A8123275B355 /* WatchHomeView.swift */; };
 		E476D37D951C22E2DCCAB159 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BDF414911EE73A316DD87D4 /* Palette.swift */; };
 		FED4A64A655150C16BFD240D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 24C544B4939976BBA753BBD1 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -125,17 +119,25 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		0095AB763AF30108ADB7EFF2 /* CompanionLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionLink.swift; sourceTree = "<group>"; };
-		0162C4B4F396776CC2D32BE7 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
-		06D4B076A45456C61E7B73AC /* Boundaries.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Boundaries.swift; sourceTree = "<group>"; };
+		A4A54E00001D0000D2038113 /* WorkoutActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutActivity.swift; sourceTree = "<group>"; };
+		A4A54E00001B0000D2034335 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+		A4A54E0000190000D2030557 /* CoachViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachViews.swift; sourceTree = "<group>"; };
+		A4A54E0000170000D202C779 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
+		A4A54E0000150000D202899B /* TrendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendsView.swift; sourceTree = "<group>"; };
+		A4A54E0000130000D2024BBD /* NutritionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionView.swift; sourceTree = "<group>"; };
+		A4A54E0000110000D2020DDF /* DetectionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetectionViews.swift; sourceTree = "<group>"; };
+		A4A54E00000F0000D201D001 /* WorkoutViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutViews.swift; sourceTree = "<group>"; };
+		A4A54E00000D0000D2019223 /* TrainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainView.swift; sourceTree = "<group>"; };
+		A4A54E00000B0000D2015445 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		A4A54E0000090000D2011667 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		A4A54E0000070000D200D889 /* PreviewSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSamples.swift; sourceTree = "<group>"; };
+		A4A54E0000050000D2009AAB /* LiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivity.swift; sourceTree = "<group>"; };
+		A4A54E0000030000D2005CCD /* Labels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Labels.swift; sourceTree = "<group>"; };
+		A4A54E0000010000D2001EEF /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		09E6153FF0A2D17808B66BAE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		0A7E7D3F3F7B1884AE6EB159 /* FoodLibraryData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodLibraryData.swift; sourceTree = "<group>"; };
-		11E2A478FE1363135F063730 /* Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Onboarding.swift; sourceTree = "<group>"; };
-		1553525C76496E4522D58DF5 /* MealsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealsView.swift; sourceTree = "<group>"; };
 		165F1629CA99D279232162C2 /* FlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowUITests.swift; sourceTree = "<group>"; };
 		24C544B4939976BBA753BBD1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2790943CE16FEC60B0C57995 /* AnurjaWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnurjaWatchApp.swift; sourceTree = "<group>"; };
-		27978F2FD6689A4DD49EDDF1 /* SharedModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedModels.swift; sourceTree = "<group>"; };
 		289A6B248383111FD2126856 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		2BDF414911EE73A316DD87D4 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		2DB1AD3CA561DBB1B97FB9CA /* AnurjaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnurjaApp.swift; sourceTree = "<group>"; };
@@ -143,24 +145,47 @@
 		3DF328F3734478EC5C8D40F2 /* AnurjaWatchWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AnurjaWatchWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		3FDA091E4779F38EDFC40C1F /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		53B4ED0FC389A6D3F13AA505 /* AnurjaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AnurjaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		6198331983EFE66EFB559FB0 /* HabitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitsView.swift; sourceTree = "<group>"; };
-		67B8B25A708FCB0BA6A6C558 /* FoodLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodLibrary.swift; sourceTree = "<group>"; };
 		68FDC14977304B96BA9BCC27 /* Anurja.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Anurja.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		6CD91A1E5692A8123275B355 /* WatchHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchHomeView.swift; sourceTree = "<group>"; };
-		7F469BBA78D27676C104CA2E /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
-		826DB4E87936E467AE64311E /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
-		971DA13517403084FB875C39 /* SparklineChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SparklineChart.swift; sourceTree = "<group>"; };
-		9EE88A7D0245E9BEA7DF1303 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		A2EA17671B40D7FE601FDB3A /* AnurjaWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AnurjaWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		AB9091C7DC1C98EFE7ADEEDA /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		C1F3EA81749B9DC985D6AD5A /* AnurjaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AnurjaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		C53D9A6C9AD30EA7DF3A4EF5 /* AddMealFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddMealFlow.swift; sourceTree = "<group>"; };
-		D0B48AEC492E7950FE9A3670 /* PreviewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewData.swift; sourceTree = "<group>"; };
 		D8740C5E5595601702D88625 /* AnurjaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnurjaWidget.swift; sourceTree = "<group>"; };
-		DC783D4CCF9E51EE7AD37484 /* GlucoseEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseEntryView.swift; sourceTree = "<group>"; };
-		DE9624B905DEFA657A4E9CCE /* Coach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coach.swift; sourceTree = "<group>"; };
 		F9B11CADAD7B6161EEC7A49C /* AnurjaWatchWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnurjaWatchWidget.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A4A54E0000250000D204788B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4A54E0000240000D204599C /* AnurjaKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A4A54E0000280000D204D558 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4A54E0000270000D204B669 /* AnurjaKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A4A54E00002B0000D2053225 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4A54E00002A0000D2051336 /* AnurjaKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A4A54E00002E0000D2058EF2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4A54E00002D0000D2057003 /* AnurjaKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		1104A553757AC89D9EFCB87C /* AnurjaWatch */ = {
@@ -168,7 +193,6 @@
 			children = (
 				2790943CE16FEC60B0C57995 /* AnurjaWatchApp.swift */,
 				24C544B4939976BBA753BBD1 /* Assets.xcassets */,
-				6CD91A1E5692A8123275B355 /* WatchHomeView.swift */,
 			);
 			path = AnurjaWatch;
 			sourceTree = "<group>";
@@ -206,7 +230,6 @@
 			isa = PBXGroup;
 			children = (
 				D8740C5E5595601702D88625 /* AnurjaWidget.swift */,
-				DC783D4CCF9E51EE7AD37484 /* GlucoseEntryView.swift */,
 			);
 			path = AnurjaWidget;
 			sourceTree = "<group>";
@@ -226,22 +249,22 @@
 		F42B398B88DB828389B418F8 /* Anurja */ = {
 			isa = PBXGroup;
 			children = (
+				A4A54E00001B0000D2034335 /* Intents.swift */,
+				A4A54E0000190000D2030557 /* CoachViews.swift */,
+				A4A54E0000170000D202C779 /* MoreView.swift */,
+				A4A54E0000150000D202899B /* TrendsView.swift */,
+				A4A54E0000130000D2024BBD /* NutritionView.swift */,
+				A4A54E0000110000D2020DDF /* DetectionViews.swift */,
+				A4A54E00000F0000D201D001 /* WorkoutViews.swift */,
+				A4A54E00000D0000D2019223 /* TrainView.swift */,
+				A4A54E00000B0000D2015445 /* TodayView.swift */,
+				A4A54E0000090000D2011667 /* OnboardingView.swift */,
+				A4A54E0000070000D200D889 /* PreviewSamples.swift */,
+				A4A54E0000050000D2009AAB /* LiveActivity.swift */,
+				A4A54E0000030000D2005CCD /* Labels.swift */,
+				A4A54E0000010000D2001EEF /* AppModel.swift */,
 				2DB1AD3CA561DBB1B97FB9CA /* AnurjaApp.swift */,
-				9EE88A7D0245E9BEA7DF1303 /* AppState.swift */,
 				09E6153FF0A2D17808B66BAE /* Assets.xcassets */,
-				DE9624B905DEFA657A4E9CCE /* Coach.swift */,
-				826DB4E87936E467AE64311E /* Profile.swift */,
-				67B8B25A708FCB0BA6A6C558 /* FoodLibrary.swift */,
-				0A7E7D3F3F7B1884AE6EB159 /* FoodLibraryData.swift */,
-				C53D9A6C9AD30EA7DF3A4EF5 /* AddMealFlow.swift */,
-				0162C4B4F396776CC2D32BE7 /* ProfileView.swift */,
-				6198331983EFE66EFB559FB0 /* HabitsView.swift */,
-				7F469BBA78D27676C104CA2E /* MainTabView.swift */,
-				1553525C76496E4522D58DF5 /* MealsView.swift */,
-				AB9091C7DC1C98EFE7ADEEDA /* Models.swift */,
-				11E2A478FE1363135F063730 /* Onboarding.swift */,
-				06D4B076A45456C61E7B73AC /* Boundaries.swift */,
-				D0B48AEC492E7950FE9A3670 /* PreviewData.swift */,
 				33080C10611C01AA8A0D99BF /* PrivacyInfo.xcprivacy */,
 				3FDA091E4779F38EDFC40C1F /* Theme.swift */,
 			);
@@ -251,11 +274,9 @@
 		F4A5E74F927306AE9B2EC4F9 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				A4A54E00001D0000D2038113 /* WorkoutActivity.swift */,
 				289A6B248383111FD2126856 /* Localizable.xcstrings */,
 				2BDF414911EE73A316DD87D4 /* Palette.swift */,
-				27978F2FD6689A4DD49EDDF1 /* SharedModels.swift */,
-				0095AB763AF30108ADB7EFF2 /* CompanionLink.swift */,
-				971DA13517403084FB875C39 /* SparklineChart.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -267,6 +288,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 1DB69D7C47A142781A61EB48 /* Build configuration list for PBXNativeTarget "AnurjaWidget" */;
 			buildPhases = (
+				A4A54E0000250000D204788B /* Frameworks */,
 				09CA3FD2801E83119AB4FD47 /* Sources */,
 				FA9D84E8F2ACC703284F9FB3 /* Resources */,
 			);
@@ -276,6 +298,7 @@
 			);
 			name = AnurjaWidget;
 			packageProductDependencies = (
+				A4A54E0000230000D2043AAD /* AnurjaKit */,
 			);
 			productName = AnurjaWidget;
 			productReference = 53B4ED0FC389A6D3F13AA505 /* AnurjaWidget.appex */;
@@ -303,6 +326,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 9954CAEF3A951F389DA6904E /* Build configuration list for PBXNativeTarget "AnurjaWatchWidget" */;
 			buildPhases = (
+				A4A54E0000280000D204D558 /* Frameworks */,
 				CFF5B09F22B8B4CBDC86B8BB /* Sources */,
 				5711307F2D166023B1DDCAF4 /* Resources */,
 			);
@@ -312,6 +336,7 @@
 			);
 			name = AnurjaWatchWidget;
 			packageProductDependencies = (
+				A4A54E0000260000D204977A /* AnurjaKit */,
 			);
 			productName = AnurjaWatchWidget;
 			productReference = 3DF328F3734478EC5C8D40F2 /* AnurjaWatchWidget.appex */;
@@ -321,6 +346,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = EF5599E5D880A5F7166BBF71 /* Build configuration list for PBXNativeTarget "AnurjaWatch" */;
 			buildPhases = (
+				A4A54E00002B0000D2053225 /* Frameworks */,
 				4D45A912E36506F504C52179 /* Sources */,
 				E7AAAE8FB8F95BF823AD83BA /* Resources */,
 				36683BB95092AB60AFCABEFE /* Embed Foundation Extensions */,
@@ -332,6 +358,7 @@
 			);
 			name = AnurjaWatch;
 			packageProductDependencies = (
+				A4A54E0000290000D204F447 /* AnurjaKit */,
 			);
 			productName = AnurjaWatch;
 			productReference = A2EA17671B40D7FE601FDB3A /* AnurjaWatch.app */;
@@ -341,6 +368,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = DA114B8F4E23844C0A332E78 /* Build configuration list for PBXNativeTarget "Anurja" */;
 			buildPhases = (
+				A4A54E00002E0000D2058EF2 /* Frameworks */,
 				DBBAAE182D879FDF2BB58AAE /* Sources */,
 				24143B76485AF716C48F228C /* Resources */,
 				988452CF13636D4B11845886 /* Embed Foundation Extensions */,
@@ -354,6 +382,7 @@
 			);
 			name = Anurja;
 			packageProductDependencies = (
+				A4A54E00002C0000D2055114 /* AnurjaKit */,
 			);
 			productName = Anurja;
 			productReference = 68FDC14977304B96BA9BCC27 /* Anurja.app */;
@@ -399,6 +428,9 @@
 			);
 			mainGroup = 3FAAF95A65FEB0CF4FD4111F;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A4A54E0000220000D2041BBE /* XCLocalSwiftPackageReference "AnurjaKit" */,
+			);
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -454,12 +486,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A4A54E00001F0000D203BEF1 /* WorkoutActivity.swift in Sources */,
 				39C6898E9442A6DF98C8DF24 /* AnurjaWidget.swift in Sources */,
-				6D384364B51E88D7561362E1 /* GlucoseEntryView.swift in Sources */,
 				E476D37D951C22E2DCCAB159 /* Palette.swift in Sources */,
-				C65B4C1CA79A9A734518D7B6 /* SharedModels.swift in Sources */,
-				62FA8DD973CF02306711EFD1 /* CompanionLink.swift in Sources */,
-				7C422E8FB37E530D963F053D /* SparklineChart.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -467,12 +496,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A4A54E0000200000D203DDE0 /* WorkoutActivity.swift in Sources */,
 				4815CE927B0DDD68CFD9AAD1 /* AnurjaWatchApp.swift in Sources */,
 				A07D73AC9C320B8AD9463DE3 /* Palette.swift in Sources */,
-				157BE7CA70DD146F4E29E183 /* SharedModels.swift in Sources */,
-				7FDB4C9FF05E7E2A80D6F1D1 /* CompanionLink.swift in Sources */,
-				842F8EC3E8363D4613F16553 /* SparklineChart.swift in Sources */,
-				E175CC03DA02216197DB4EE3 /* WatchHomeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -480,11 +506,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A4A54E0000210000D203FCCF /* WorkoutActivity.swift in Sources */,
 				61E8AADB1D565BA372DCEAC6 /* AnurjaWatchWidget.swift in Sources */,
 				4DAC15234CC243DCA9EE8103 /* Palette.swift in Sources */,
-				A77B6D1B619AF59FB9E97CA4 /* SharedModels.swift in Sources */,
-				B1426F27BC28C33C0AC019A9 /* CompanionLink.swift in Sources */,
-				A099D961AE0078ED389A4303 /* SparklineChart.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -492,25 +516,23 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A4A54E00001E0000D203A002 /* WorkoutActivity.swift in Sources */,
+				A4A54E00001C0000D2036224 /* Intents.swift in Sources */,
+				A4A54E00001A0000D2032446 /* CoachViews.swift in Sources */,
+				A4A54E0000180000D202E668 /* MoreView.swift in Sources */,
+				A4A54E0000160000D202A88A /* TrendsView.swift in Sources */,
+				A4A54E0000140000D2026AAC /* NutritionView.swift in Sources */,
+				A4A54E0000120000D2022CCE /* DetectionViews.swift in Sources */,
+				A4A54E0000100000D201EEF0 /* WorkoutViews.swift in Sources */,
+				A4A54E00000E0000D201B112 /* TrainView.swift in Sources */,
+				A4A54E00000C0000D2017334 /* TodayView.swift in Sources */,
+				A4A54E00000A0000D2013556 /* OnboardingView.swift in Sources */,
+				A4A54E0000080000D200F778 /* PreviewSamples.swift in Sources */,
+				A4A54E0000060000D200B99A /* LiveActivity.swift in Sources */,
+				A4A54E0000040000D2007BBC /* Labels.swift in Sources */,
+				A4A54E0000020000D2003DDE /* AppModel.swift in Sources */,
 				3A9999E58DCAFFB3D19EEC30 /* AnurjaApp.swift in Sources */,
-				6106DB98A20054D35BC6A780 /* AppState.swift in Sources */,
-				567B1DF19E957BFB97DEC4A1 /* Coach.swift in Sources */,
-				25CD7087829D68DD5BD9DE42 /* Profile.swift in Sources */,
-				B44FA96E3A347393F3BA2FC4 /* FoodLibrary.swift in Sources */,
-				C559065BF57E736D23A9A8A6 /* FoodLibraryData.swift in Sources */,
-				78B1C972FEB37C6D23D4533A /* AddMealFlow.swift in Sources */,
-				3619A937EEFFA480CD79CDCA /* ProfileView.swift in Sources */,
-				1947CC523592E14C4732197F /* HabitsView.swift in Sources */,
-				D4674775CF1627651B193FE7 /* MainTabView.swift in Sources */,
-				1F311CD31968B878F842E4B7 /* MealsView.swift in Sources */,
-				81371CEFCCD60C8D8DBE2588 /* Models.swift in Sources */,
-				5E630712E145EBC5E97A2D7B /* Onboarding.swift in Sources */,
 				61733B4CFA842D4059C44EA4 /* Palette.swift in Sources */,
-				D3CD0A19DD8DD04163DCDEFA /* Boundaries.swift in Sources */,
-				69D2DE728420A1018A7252DE /* PreviewData.swift in Sources */,
-				7CFBDD02B6028CD2A5F1119A /* SharedModels.swift in Sources */,
-				36BF87EDF59687E7FB45448F /* CompanionLink.swift in Sources */,
-				4F718FD3E1762B2FDD62CCEA /* SparklineChart.swift in Sources */,
 				04E9E92E69320C9E37DA0EC9 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -679,7 +701,7 @@
 				PRODUCT_NAME = Anurja;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -804,7 +826,7 @@
 				PRODUCT_NAME = AnurjaWidget;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -825,7 +847,7 @@
 				PRODUCT_NAME = AnurjaWidget;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -848,7 +870,7 @@
 				PRODUCT_NAME = Anurja;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -952,6 +974,36 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A4A54E0000220000D2041BBE /* XCLocalSwiftPackageReference "AnurjaKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = AnurjaKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A4A54E0000230000D2043AAD /* AnurjaKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A4A54E0000220000D2041BBE /* XCLocalSwiftPackageReference "AnurjaKit" */;
+			productName = AnurjaKit;
+		};
+		A4A54E0000260000D204977A /* AnurjaKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A4A54E0000220000D2041BBE /* XCLocalSwiftPackageReference "AnurjaKit" */;
+			productName = AnurjaKit;
+		};
+		A4A54E0000290000D204F447 /* AnurjaKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A4A54E0000220000D2041BBE /* XCLocalSwiftPackageReference "AnurjaKit" */;
+			productName = AnurjaKit;
+		};
+		A4A54E00002C0000D2055114 /* AnurjaKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A4A54E0000220000D2041BBE /* XCLocalSwiftPackageReference "AnurjaKit" */;
+			productName = AnurjaKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 83C3AAE0EDB56882DA35B020 /* Project object */;
 }
