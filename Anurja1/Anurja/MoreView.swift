@@ -1,5 +1,6 @@
 import AnurjaKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct MoreView: View {
     @Environment(AppModel.self) private var model
@@ -277,8 +278,11 @@ struct PrivacyView: View {
                 }
             }
             Section("Your data") {
-                ShareLink(item: ExportFile(csv: model.exportCSV()), preview: SharePreview(Text("Anurja workouts"))) {
+                ShareLink(item: ExportFile(data: Data(model.exportCSV().utf8), type: .commaSeparatedText, name: "anurja-workouts.csv"), preview: SharePreview(Text("Anurja workouts"))) {
                     Label("Export workouts (CSV)", systemImage: "square.and.arrow.up")
+                }
+                ShareLink(item: ExportFile(data: model.exportJSON(), type: .json, name: "anurja-my-data.json"), preview: SharePreview(Text("All your Anurja data"))) {
+                    Label("Export all my data (JSON)", systemImage: "doc.badge.arrow.up")
                 }
                 Button(role: .destructive) { confirmDelete = true } label: {
                     Label("Delete all my data", systemImage: "trash")
@@ -289,19 +293,22 @@ struct PrivacyView: View {
         .confirmationDialog("Delete all your data?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete everything", role: .destructive) { model.deleteAllData() }
         } message: {
-            Text("This removes your profile, workouts, meals and water logs from this device. It cannot be undone.")
+            Text("This removes your profile, workouts, meals and water logs from this device and from your iCloud, and stops sharing with coaches. Anything already written to Apple Health stays there; delete it in the Health app. This cannot be undone.")
         }
     }
 }
 
 struct ExportFile: Transferable {
-    var csv: String
+    var data: Data
+    var type: UTType
+    var name: String
 
     static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .commaSeparatedText) { file in
-            Data(file.csv.utf8)
+        FileRepresentation(exportedContentType: .data) { file in
+            let url = URL.temporaryDirectory.appending(path: file.name)
+            try file.data.write(to: url, options: [.atomic, .completeFileProtection])
+            return SentTransferredFile(url)
         }
-        .suggestedFileName("anurja-workouts.csv")
     }
 }
 

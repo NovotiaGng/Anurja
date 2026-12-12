@@ -88,12 +88,17 @@ public struct ReadinessDriver: Codable, Hashable, Identifiable, Sendable {
     public let input: ReadinessInput
     /// Points this input added or removed against a neutral day.
     public let impact: Double
-    public let detail: String
+    /// Today's value in the input's own unit (hours of sleep, ms of HRV,
+    /// bpm, acute:chronic ratio, adherence 0 to 1, °C).
+    public let value: Double?
+    /// The person's own baseline for HRV and resting heart rate.
+    public let baseline: Double?
 
-    public init(input: ReadinessInput, impact: Double, detail: String) {
+    public init(input: ReadinessInput, impact: Double, value: Double? = nil, baseline: Double? = nil) {
         self.input = input
         self.impact = impact
-        self.detail = detail
+        self.value = value
+        self.baseline = baseline
     }
 }
 
@@ -119,13 +124,17 @@ public struct ReadinessSnapshot: Codable, Hashable, Sendable {
     public let drivers: [ReadinessDriver]
     /// Inputs that had no data or only low-quality data.
     public let missingInputs: [ReadinessInput]
+    /// Inputs counted at half weight: gaps, poor wear time, or a baseline
+    /// that is still being built (spec 9.3).
+    public let lowQualityInputs: [ReadinessInput]
     public var coachOverride: ReadinessBand?
 
-    public init(date: Date, score: Int, drivers: [ReadinessDriver], missingInputs: [ReadinessInput] = [], coachOverride: ReadinessBand? = nil) {
+    public init(date: Date, score: Int, drivers: [ReadinessDriver], missingInputs: [ReadinessInput] = [], lowQualityInputs: [ReadinessInput] = [], coachOverride: ReadinessBand? = nil) {
         self.date = date
         self.score = max(0, min(100, score))
         self.drivers = drivers
         self.missingInputs = missingInputs
+        self.lowQualityInputs = lowQualityInputs
         self.coachOverride = coachOverride
     }
 

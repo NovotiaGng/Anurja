@@ -20,13 +20,21 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>WKApplication</key>
-	<true/>
-	<key>WKCompanionAppBundleIdentifier</key>
-	<string>com.novotia.anurja</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Anurja reads your heart rate during workouts you start from your iPhone, to show it on your wrist and add it to the workout.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Anurja records heart rate and energy during a workout session. The workout itself is saved once, from your iPhone.</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+	</array>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.novotia.anurja</string>
 </dict>
 </plist>

@@ -31,10 +31,12 @@ extension AppModel {
 final class PreviewReadiness: ReadinessProvider {
     func readiness(on date: Date) async -> ReadinessSnapshot? {
         ReadinessSnapshot(date: date, score: 74, drivers: [
-            ReadinessDriver(input: .sleep, impact: 6, detail: "Sample: 7 h 40 m, above your usual"),
-            ReadinessDriver(input: .trainingLoad, impact: -3, detail: "Sample: load a little above your four-week average")
-        ], missingInputs: [.hrv])
+            ReadinessDriver(input: .sleep, impact: 6, value: 7.7),
+            ReadinessDriver(input: .trainingLoad, impact: -3, value: 1.4)
+        ], missingInputs: [.hrv], lowQualityInputs: [.trainingLoad])
     }
+
+    func alerts(on date: Date) async -> [BaselineAlert] { [] }
 }
 
 @MainActor

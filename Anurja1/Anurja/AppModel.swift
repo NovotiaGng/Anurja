@@ -20,6 +20,9 @@ struct Services {
     var liveActivity: any WorkoutLiveActivity
     var companion: any CompanionLink
     var glance: any GlanceStore
+    /// True when the on-device store could not be opened: data then lives
+    /// only until the app closes, and the app says so.
+    var storageUnavailable = false
 
     /// What ships until Phase 5: in-memory stores and services that report
     /// "not available" rather than inventing data.
@@ -29,6 +32,49 @@ struct Services {
                  detection: UnavailableExerciseDetection(), home: UnavailableHome(), tags: UnavailableTags(), devices: NoDeviceConnections(),
                  notifications: UnavailableNotifications(), liveActivity: ActivityKitWorkoutActivity(), companion: UnconnectedCompanionLink(),
                  glance: AppGroupGlanceStore())
+    }
+}
+
+extension Services {
+    /// The real services. UI tests pass `-AnurjaInMemoryStore` (debug
+    /// builds only) so every run starts from a fresh install.
+    static func live() -> Services {
+        var inMemory = false
+        #if DEBUG
+        inMemory = ProcessInfo.processInfo.arguments.contains("-AnurjaInMemoryStore")
+        #endif
+        var services = standIns()
+        if let store = try? SwiftDataStore(inMemory: inMemory) {
+            services.workouts = store
+            services.profiles = store
+            services.nutrition = store
+        } else {
+            services.storageUnavailable = true
+        }
+        let health = HealthKitProvider()
+        services.health = health
+        let profiles = services.profiles
+        services.notifications = LocalNotifications { profiles.load()?.quietHours ?? QuietHours() }
+        services.readiness = EngineReadinessProvider(health: health, workouts: services.workouts, nutrition: services.nutrition, profiles: profiles,
+                                                     home: services.home) { (AppSettings.sleepRoomID, AppSettings.heatLimits) }
+        services.companion = PhoneWatchLink()
+        return services
+    }
+}
+
+/// Settings kept in UserDefaults, shared by screens (@AppStorage) and services.
+enum AppSettings {
+    static let sleepRoomKey = "home.sleepRoomID"
+    static let maxTemperatureKey = "gym.maxTemperature"
+    static let maxHumidityKey = "gym.maxHumidity"
+
+    static var sleepRoomID: String? { UserDefaults.standard.string(forKey: sleepRoomKey) }
+
+    static var heatLimits: HeatAlertLimits {
+        let defaults = UserDefaults.standard
+        let base = HeatAlertLimits()
+        return HeatAlertLimits(maxTemperatureCelsius: defaults.object(forKey: maxTemperatureKey) as? Double ?? base.maxTemperatureCelsius,
+                               maxHumidityPercent: defaults.object(forKey: maxHumidityKey) as? Double ?? base.maxHumidityPercent)
     }
 }
 
@@ -42,7 +88,7 @@ struct FinishedWorkout: Hashable {
 @Observable
 final class AppModel {
     /// The one model the app, its App Intents and Siri shortcuts share.
-    static let shared = AppModel(services: .standIns())
+    static let shared = AppModel(services: .live())
 
     let services: Services
     private(set) var profile: UserProfile?
@@ -55,6 +101,8 @@ final class AppModel {
     private(set) var squad: [AthleteSummary] = []
     private(set) var lastHomeError: String?
     var recorder: WorkoutRecorder?
+    /// Watch vitals that arrived while a workout was still being recorded.
+    private var pendingVitals: SessionVitals?
     /// The workout just saved, shown as a summary until dismissed.
     private(set) var finished: FinishedWorkout?
 
@@ -64,7 +112,13 @@ final class AppModel {
         services.companion.onLoggedSet = { [weak self] set in
             self?.recorder?.logSet(set)
         }
+        services.companion.onVitals = { [weak self] vitals in
+            self?.receive(vitals)
+        }
         services.companion.activate()
+        services.health.observeChanges { [weak self] in
+            Task { @MainActor in await self?.refresh() }
+        }
     }
 
     func reload() {
@@ -80,6 +134,9 @@ final class AppModel {
         places = await services.home.places()
         squad = await services.squad.athletes()
         publishGlance(now: now)
+        for alert in await services.readiness.alerts(on: now) {
+            await services.notifications.alert(id: alert.identifier(on: now), title: alert.title, body: alert.body)
+        }
     }
 
     // MARK: Profile
@@ -147,7 +204,9 @@ final class AppModel {
     func finish(rpe: Int?, note: String) {
         guard let recorder else { return }
         let comparison = recorder.comparison
-        let workout = recorder.finish(rpe: rpe, note: note)
+        var workout = recorder.finish(rpe: rpe, note: note)
+        if let vitals = pendingVitals, workout.overlaps(vitals) { workout.apply(vitals, age: profile?.age()) }
+        pendingVitals = nil
         services.workouts.save(workout)
         services.sync.enqueue(workout)
         services.liveActivity.end()
@@ -157,6 +216,19 @@ final class AppModel {
         workouts = services.workouts.workouts()
         publishGlance()
         finished = FinishedWorkout(workout: workout, newBests: PersonalBests.new(in: workout, history: workouts), comparison: comparison)
+    }
+
+    /// The watch sends its heart rate and energy when its session ends,
+    /// which may be before or after the phone's workout is finished.
+    func receive(_ vitals: SessionVitals) {
+        if recorder != nil {
+            pendingVitals = vitals
+        } else if var workout = workouts.first(where: { $0.sourceID == nil && $0.overlaps(vitals) }) {
+            workout.apply(vitals, age: profile?.age())
+            services.workouts.save(workout)
+            services.sync.enqueue(workout)
+            workouts = services.workouts.workouts()
+        }
     }
 
     func dismissSummary() {
@@ -192,13 +264,18 @@ final class AppModel {
     }
 
     func logWater(_ millilitres: Int, at date: Date = Date()) {
-        services.nutrition.add(WaterEntry(date: date, millilitres: millilitres))
+        let entry = WaterEntry(date: date, millilitres: millilitres)
+        services.nutrition.add(entry)
         water = services.nutrition.water()
+        let health = services.health
+        Task { _ = await health.save(entry) }
         publishGlance()
     }
 
     func add(_ meal: MealEntry, saveAsFavourite: Bool = false) {
         services.nutrition.save(meal)
+        let health = services.health
+        Task { _ = await health.save(meal) }
         if saveAsFavourite { services.nutrition.saveAsFavourite(meal) }
         meals = services.nutrition.meals()
         savedMeals = services.nutrition.savedMeals()
@@ -224,10 +301,27 @@ final class AppModel {
 
     func exportCSV() -> String { WorkoutExport.csv(workouts) }
 
+    /// Everything Anurja holds about the person, as JSON (spec 13, DPDP
+    /// right of access).
+    func exportJSON() -> Data {
+        struct Export: Encodable {
+            let exported: Date
+            let profile: UserProfile?
+            let workouts: [Workout]
+            let meals: [MealEntry]
+            let savedMeals: [MealEntry]
+            let water: [WaterEntry]
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        encoder.dateEncodingStrategy = .iso8601
+        return (try? encoder.encode(Export(exported: Date(), profile: profile, workouts: workouts, meals: meals, savedMeals: savedMeals, water: water))) ?? Data()
+    }
+
     /// Deletes everything Anurja stores on this device (spec 13).
     func deleteAllData() {
-        services.workouts.deleteAll()
-        services.nutrition.deleteAll()
+        services.workouts.deleteAllWorkouts()
+        services.nutrition.deleteAllNutrition()
         services.profiles.clear()
         services.notifications.cancelAll()
         recorder = nil

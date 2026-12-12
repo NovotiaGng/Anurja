@@ -10,12 +10,13 @@ final class WatchModel {
     private(set) var glance: GlanceSnapshot?
     private(set) var session: ProgramSession?
     private(set) var heartRate: Double?
+    let live = LiveWorkout()
     private let link: any WatchCompanionLink
     private let health: any HealthDataProvider
     private let store: any GlanceStore
 
-    init(link: (any WatchCompanionLink)? = nil, health: any HealthDataProvider = UnavailableHealthData(), store: any GlanceStore = AppGroupGlanceStore()) {
-        let link = link ?? UnconnectedWatchLink()
+    init(link: (any WatchCompanionLink)? = nil, health: any HealthDataProvider = HealthKitProvider(), store: any GlanceStore = AppGroupGlanceStore()) {
+        let link = link ?? WatchPhoneLink()
         self.link = link
         self.health = health
         self.store = store
@@ -32,6 +33,17 @@ final class WatchModel {
     func log(_ set: LoggedSet) {
         link.send(set)
         WKInterfaceDevice.current().play(.success)
+    }
+
+    /// Starts the live session only while a phone session is running, so
+    /// the watch never records a workout of its own.
+    func startLiveSession() async {
+        guard session != nil else { return }
+        await live.start()
+    }
+
+    func endLiveSession() async {
+        if let vitals = await live.end() { link.send(vitals) }
     }
 
     func refreshHeartRate() async {
@@ -97,9 +109,9 @@ struct WatchWorkoutView: View {
                     HStack {
                         Text(Self.elapsed(from: start, to: context.date)).font(.title3.monospacedDigit())
                         Spacer()
-                        Label(model.heartRate.map { "\(Int($0))" } ?? "--", systemImage: "heart.fill")
+                        Label(liveHeartRate.map { "\(Int($0))" } ?? "--", systemImage: "heart.fill")
                             .foregroundStyle(.red)
-                            .accessibilityLabel(Text(model.heartRate.map { String(localized: "Heart rate \(Int($0))") } ?? String(localized: "Heart rate not available")))
+                            .accessibilityLabel(Text(liveHeartRate.map { String(localized: "Heart rate \(Int($0))") } ?? String(localized: "Heart rate not available")))
                     }
                     if let item = current {
                         Text(item.exercise?.name ?? item.exerciseID).font(.headline).multilineTextAlignment(.center)
@@ -129,8 +141,16 @@ struct WatchWorkoutView: View {
             }
         }
         .navigationTitle(session?.name ?? String(localized: "Workout"))
-        .task { await model.refreshHeartRate() }
+        .task {
+            await model.refreshHeartRate()
+            await model.startLiveSession()
+        }
+        .onDisappear {
+            Task { await model.endLiveSession() }
+        }
     }
+
+    private var liveHeartRate: Double? { model.live.heartRate ?? model.heartRate }
 
     private var current: Prescription? {
         guard let items = session?.items, items.indices.contains(index) else { return nil }

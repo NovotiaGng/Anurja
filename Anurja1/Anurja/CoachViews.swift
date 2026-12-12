@@ -262,8 +262,8 @@ struct PlanBuilderView: View {
 /// Gym control panel: scenes and heat-stress alerts (spec 4.3).
 struct GymControlView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("gym.maxTemperature") private var maxTemperature = HeatAlertLimits().maxTemperatureCelsius
-    @AppStorage("gym.maxHumidity") private var maxHumidity = HeatAlertLimits().maxHumidityPercent
+    @AppStorage(AppSettings.maxTemperatureKey) private var maxTemperature = HeatAlertLimits().maxTemperatureCelsius
+    @AppStorage(AppSettings.maxHumidityKey) private var maxHumidity = HeatAlertLimits().maxHumidityPercent
 
     var body: some View {
         let gyms = model.places.filter { $0.kind == .gym }

@@ -14,7 +14,7 @@ public protocol WorkoutRepository: AnyObject {
     /// creates a duplicate (spec 10.4).
     func save(_ workout: Workout)
     func delete(id: UUID)
-    func deleteAll()
+    func deleteAllWorkouts()
 }
 
 @MainActor
@@ -33,7 +33,7 @@ public protocol NutritionRepository: AnyObject {
     func add(_ water: WaterEntry)
     func savedMeals() -> [MealEntry]
     func saveAsFavourite(_ meal: MealEntry)
-    func deleteAll()
+    func deleteAllNutrition()
 }
 
 public protocol HealthDataProvider: Sendable {
@@ -42,13 +42,20 @@ public protocol HealthDataProvider: Sendable {
     func samples(_ kind: VitalKind, from start: Date, to end: Date) async -> [VitalSample]
     func lastNightSleep() async -> SleepSummary?
     func activity(on day: Date) async -> ActivitySummary?
-    /// Writes a finished workout to Apple Health. Returns false if it was not written.
+    /// Writes a finished workout to Apple Health. Returns false if it was
+    /// not written. Saving the same workout again is a no-op.
     func save(_ workout: Workout) async -> Bool
+    func save(_ meal: MealEntry) async -> Bool
+    func save(_ water: WaterEntry) async -> Bool
+    /// Calls `handler` when new samples arrive, including in the background.
+    func observeChanges(_ handler: @escaping @Sendable () -> Void)
 }
 
 @MainActor
 public protocol ReadinessProvider: AnyObject {
     func readiness(on date: Date) async -> ReadinessSnapshot?
+    /// "Worth a look" flags against the person's own baseline (spec 11.6).
+    func alerts(on date: Date) async -> [BaselineAlert]
 }
 
 @MainActor
@@ -109,7 +116,11 @@ public protocol DeviceConnectionService: AnyObject {
 @MainActor
 public protocol NotificationScheduling: AnyObject {
     func requestAuthorization() async -> Bool
+    /// A reminder inside quiet hours is moved to when they end.
     func scheduleDailyReminder(id: String, title: String, body: String, hour: Int, minute: Int) async
+    /// Delivered now, or when quiet hours end. The same `id` replaces any
+    /// alert still waiting, so it is never sent twice.
+    func alert(id: String, title: String, body: String) async
     func cancel(id: String)
     func cancelAll()
 }
@@ -124,6 +135,8 @@ public protocol WorkoutLiveActivity: AnyObject {
 @MainActor
 public protocol CompanionLink: AnyObject {
     var onLoggedSet: ((LoggedSet) -> Void)? { get set }
+    /// Heart rate and energy from the watch's live workout session.
+    var onVitals: ((SessionVitals) -> Void)? { get set }
     func activate()
     func send(_ snapshot: GlanceSnapshot, todaySession: ProgramSession?)
 }
@@ -135,6 +148,7 @@ public protocol WatchCompanionLink: AnyObject {
     var onGlance: ((GlanceSnapshot, ProgramSession?) -> Void)? { get set }
     func activate()
     func send(_ set: LoggedSet)
+    func send(_ vitals: SessionVitals)
 }
 
 public protocol GlanceStore: Sendable {
@@ -174,7 +188,7 @@ public final class InMemoryWorkoutRepository: WorkoutRepository {
     public func workouts() -> [Workout] { store.values.sorted { $0.start > $1.start } }
     public func save(_ workout: Workout) { store[workout.id] = workout }
     public func delete(id: UUID) { store[id] = nil }
-    public func deleteAll() { store.removeAll() }
+    public func deleteAllWorkouts() { store.removeAll() }
 }
 
 @MainActor
@@ -216,7 +230,7 @@ public final class InMemoryNutritionRepository: NutritionRepository {
         favourites.append(meal)
     }
 
-    public func deleteAll() {
+    public func deleteAllNutrition() {
         mealStore.removeAll()
         waterStore.removeAll()
         favourites.removeAll()
@@ -232,12 +246,16 @@ public struct UnavailableHealthData: HealthDataProvider {
     public func lastNightSleep() async -> SleepSummary? { nil }
     public func activity(on day: Date) async -> ActivitySummary? { nil }
     public func save(_ workout: Workout) async -> Bool { false }
+    public func save(_ meal: MealEntry) async -> Bool { false }
+    public func save(_ water: WaterEntry) async -> Bool { false }
+    public func observeChanges(_ handler: @escaping @Sendable () -> Void) {}
 }
 
 @MainActor
 public final class UnavailableReadiness: ReadinessProvider {
     public init() {}
     public func readiness(on date: Date) async -> ReadinessSnapshot? { nil }
+    public func alerts(on date: Date) async -> [BaselineAlert] { [] }
 }
 
 @MainActor
@@ -315,6 +333,7 @@ public final class UnavailableNotifications: NotificationScheduling {
 
     public func requestAuthorization() async -> Bool { false }
     public func scheduleDailyReminder(id: String, title: String, body: String, hour: Int, minute: Int) async {}
+    public func alert(id: String, title: String, body: String) async {}
     public func cancel(id: String) {}
     public func cancelAll() {}
 }
@@ -333,6 +352,7 @@ public final class UnconnectedCompanionLink: CompanionLink {
     public init() {}
 
     public var onLoggedSet: ((LoggedSet) -> Void)?
+    public var onVitals: ((SessionVitals) -> Void)?
     public func activate() {}
     public func send(_ snapshot: GlanceSnapshot, todaySession: ProgramSession?) {}
 }
@@ -344,6 +364,7 @@ public final class UnconnectedWatchLink: WatchCompanionLink {
     public var onGlance: ((GlanceSnapshot, ProgramSession?) -> Void)?
     public func activate() {}
     public func send(_ set: LoggedSet) {}
+    public func send(_ vitals: SessionVitals) {}
 }
 
 /// Shares the glance snapshot with widgets through the App Group.

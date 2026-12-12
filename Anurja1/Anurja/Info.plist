@@ -34,6 +34,8 @@
 	<string>Anurja uses the camera to count your reps and to scan QR codes on gym equipment. Video is processed on your device and is not saved unless you agree.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Anurja reads your workouts, heart rate, heart rate variability, sleep, steps and other vitals you allow, to show your trends and readiness.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Anurja saves the workouts, meals and water you log to Apple Health, so they appear in the Health and Fitness apps.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UILaunchScreen</key>

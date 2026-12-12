@@ -237,3 +237,48 @@ extension TimeInterval {
         String(localized: "\(Int((self / 60).rounded())) min")
     }
 }
+
+extension ReadinessDriver {
+    /// What the input measured today, in plain words.
+    var detail: String {
+        let direction = impact >= 0 ? String(localized: "helped today's score") : String(localized: "lowered today's score")
+        guard let value else { return direction }
+        switch input {
+        case .sleep:
+            let measured = Duration.seconds(value * 3600).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+            return String(localized: "\(measured) asleep, which \(direction)")
+        case .hrv, .restingHeartRate:
+            let unit = input == .hrv ? "ms" : "bpm"
+            guard let baseline else { return String(localized: "\(Int(value.rounded())) \(unit), which \(direction)") }
+            return String(localized: "\(Int(value.rounded())) \(unit) against your usual \(Int(baseline.rounded())) \(unit)")
+        case .trainingLoad:
+            return String(localized: "Last 7 days at \(value.formatted(.number.precision(.fractionLength(1)))) times your 4-week average")
+        case .nutrition:
+            return String(localized: "Yesterday's food and water targets \(value.formatted(.percent.precision(.fractionLength(0)))) met")
+        case .environment:
+            return String(localized: "Room at \(value.formatted(.number.precision(.fractionLength(0)))) °C, which \(direction)")
+        }
+    }
+}
+
+extension BaselineAlert {
+    var title: String {
+        switch self {
+        case .restingHeartRateHigh: String(localized: "Worth a look: resting heart rate")
+        case .hrvLow: String(localized: "Worth a look: heart rate variability")
+        case .loadSpike: String(localized: "Worth a look: training load")
+        }
+    }
+
+    /// Supportive, not medical (spec 11.6, 13).
+    var body: String {
+        switch self {
+        case let .restingHeartRateHigh(value, baseline):
+            String(localized: "Your resting heart rate is \(Int(value.rounded())) bpm, above your usual \(Int(baseline.rounded())). An easier day may help. If it stays high or you feel unwell, talk to your coach or a doctor.")
+        case let .hrvLow(value, baseline):
+            String(localized: "Your heart rate variability is \(Int(value.rounded())) ms, below your usual \(Int(baseline.rounded())). Rest, food and sleep usually bring it back. Consider a lighter session today.")
+        case let .loadSpike(ratio):
+            String(localized: "This week's training load is \(ratio.formatted(.number.precision(.fractionLength(1)))) times your 4-week average. Building up gradually is easier on the body, so consider a lighter session.")
+        }
+    }
+}

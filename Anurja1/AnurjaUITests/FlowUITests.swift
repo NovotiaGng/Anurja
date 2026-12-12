@@ -7,7 +7,7 @@ final class FlowUITests: XCTestCase {
         super.setUp()
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-AnurjaInMemoryStore", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
     }
 
@@ -86,14 +86,14 @@ final class FlowUITests: XCTestCase {
 
     func testHindiLaunch() {
         app.terminate()
-        app.launchArguments = ["-AppleLanguages", "(hi)", "-AppleLocale", "hi_IN"]
+        app.launchArguments = ["-AnurjaInMemoryStore", "-AppleLanguages", "(hi)", "-AppleLocale", "hi_IN"]
         app.launch()
         XCTAssertTrue(app.buttons["अपनी यात्रा शुरू करें"].waitForExistence(timeout: 5))
     }
 
     func testTamilLaunch() {
         app.terminate()
-        app.launchArguments = ["-AppleLanguages", "(ta)", "-AppleLocale", "ta_IN"]
+        app.launchArguments = ["-AnurjaInMemoryStore", "-AppleLanguages", "(ta)", "-AppleLocale", "ta_IN"]
         app.launch()
         XCTAssertTrue(app.buttons["உங்கள் பயணத்தைத் தொடங்குங்கள்"].waitForExistence(timeout: 5))
     }

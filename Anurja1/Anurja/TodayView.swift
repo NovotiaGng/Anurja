@@ -71,6 +71,11 @@ struct ReadinessCard: View {
                         .scaledFont(size: 13)
                         .foregroundStyle(Color.muted)
                 }
+                if !snapshot.lowQualityInputs.isEmpty {
+                    Text("Counted at half weight because the data is patchy or still building up: \(snapshot.lowQualityInputs.map(\.label).formatted(.list(type: .and)))")
+                        .scaledFont(size: 13)
+                        .foregroundStyle(Color.muted)
+                }
             } else {
                 Text("No readiness score yet")
                     .scaledFont(size: 20, weight: .bold)

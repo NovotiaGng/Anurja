@@ -77,6 +77,29 @@ public struct QuietHours: Codable, Hashable, Sendable {
     public func contains(hour: Int) -> Bool {
         startHour <= endHour ? (startHour..<endHour).contains(hour) : (hour >= startHour || hour < endHour)
     }
+
+    /// `date` itself when it falls outside quiet hours, otherwise the moment
+    /// quiet hours end, so an alert waits instead of being lost.
+    public func nextAllowed(after date: Date, calendar: Calendar = .current) -> Date {
+        guard contains(hour: calendar.component(.hour, from: date)),
+              let end = calendar.nextDate(after: date, matching: DateComponents(hour: endHour, minute: 0), matchingPolicy: .nextTime) else { return date }
+        return end
+    }
+}
+
+/// "Worth a look" wording for baseline alerts (spec 11.6): supportive,
+/// never a diagnosis. Kept with the rule that raises them.
+extension BaselineAlert {
+    /// Stable per day, so the same alert is sent at most once a day.
+    public func identifier(on date: Date, calendar: Calendar = .current) -> String {
+        let day = calendar.dateComponents([.year, .month, .day], from: date)
+        let name = switch self {
+        case .restingHeartRateHigh: "rhr"
+        case .hrvLow: "hrv"
+        case .loadSpike: "load"
+        }
+        return "alert.\(name).\(day.year ?? 0)-\(day.month ?? 0)-\(day.day ?? 0)"
+    }
 }
 
 public struct UserProfile: Codable, Hashable, Sendable {

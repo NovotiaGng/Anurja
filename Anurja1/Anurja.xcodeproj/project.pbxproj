@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B5B6001CD9DC00001AE1C27C /* LiveWorkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD9DB00001AE02963 /* LiveWorkout.swift */; };
+		B5B6001CD92F000019CD4C97 /* LocalNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD92E000019CBB37E /* LocalNotifications.swift */; };
+		B5B6001CD92D000019CA1A65 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD92B000019C6E833 /* WatchLink.swift */; };
+		B5B6001CD92C000019C8814C /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD92B000019C6E833 /* WatchLink.swift */; };
+		B5B6001CD92A000019C54F1A /* HealthKitProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD928000019C21CE8 /* HealthKitProvider.swift */; };
+		B5B6001CD929000019C3B601 /* HealthKitProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD928000019C21CE8 /* HealthKitProvider.swift */; };
 		A4A54E00002D0000D2057003 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E00002C0000D2055114 /* AnurjaKit */; };
 		A4A54E00002A0000D2051336 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E0000290000D204F447 /* AnurjaKit */; };
 		A4A54E0000270000D204B669 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E0000260000D204977A /* AnurjaKit */; };
@@ -119,6 +125,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B5B6001CD9DB00001AE02963 /* LiveWorkout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveWorkout.swift; sourceTree = "<group>"; };
+		B5B6001CD92E000019CBB37E /* LocalNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNotifications.swift; sourceTree = "<group>"; };
+		B5B6001CD92B000019C6E833 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
+		B5B6001CD928000019C21CE8 /* HealthKitProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitProvider.swift; sourceTree = "<group>"; };
 		A4A54E00001D0000D2038113 /* WorkoutActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutActivity.swift; sourceTree = "<group>"; };
 		A4A54E00001B0000D2034335 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
 		A4A54E0000190000D2030557 /* CoachViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachViews.swift; sourceTree = "<group>"; };
@@ -191,6 +201,7 @@
 		1104A553757AC89D9EFCB87C /* AnurjaWatch */ = {
 			isa = PBXGroup;
 			children = (
+				B5B6001CD9DB00001AE02963 /* LiveWorkout.swift */,
 				2790943CE16FEC60B0C57995 /* AnurjaWatchApp.swift */,
 				24C544B4939976BBA753BBD1 /* Assets.xcassets */,
 			);
@@ -249,6 +260,7 @@
 		F42B398B88DB828389B418F8 /* Anurja */ = {
 			isa = PBXGroup;
 			children = (
+				B5B6001CD92E000019CBB37E /* LocalNotifications.swift */,
 				A4A54E00001B0000D2034335 /* Intents.swift */,
 				A4A54E0000190000D2030557 /* CoachViews.swift */,
 				A4A54E0000170000D202C779 /* MoreView.swift */,
@@ -274,6 +286,8 @@
 		F4A5E74F927306AE9B2EC4F9 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				B5B6001CD92B000019C6E833 /* WatchLink.swift */,
+				B5B6001CD928000019C21CE8 /* HealthKitProvider.swift */,
 				A4A54E00001D0000D2038113 /* WorkoutActivity.swift */,
 				289A6B248383111FD2126856 /* Localizable.xcstrings */,
 				2BDF414911EE73A316DD87D4 /* Palette.swift */,
@@ -496,6 +510,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B5B6001CD9DC00001AE1C27C /* LiveWorkout.swift in Sources */,
+				B5B6001CD92D000019CA1A65 /* WatchLink.swift in Sources */,
+				B5B6001CD92A000019C54F1A /* HealthKitProvider.swift in Sources */,
 				A4A54E0000200000D203DDE0 /* WorkoutActivity.swift in Sources */,
 				4815CE927B0DDD68CFD9AAD1 /* AnurjaWatchApp.swift in Sources */,
 				A07D73AC9C320B8AD9463DE3 /* Palette.swift in Sources */,
@@ -516,6 +533,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B5B6001CD92F000019CD4C97 /* LocalNotifications.swift in Sources */,
+				B5B6001CD92C000019C8814C /* WatchLink.swift in Sources */,
+				B5B6001CD929000019C3B601 /* HealthKitProvider.swift in Sources */,
 				A4A54E00001E0000D203A002 /* WorkoutActivity.swift in Sources */,
 				A4A54E00001C0000D2036224 /* Intents.swift in Sources */,
 				A4A54E00001A0000D2032446 /* CoachViews.swift in Sources */,
