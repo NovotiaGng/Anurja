@@ -10,7 +10,7 @@ struct SquadOverviewView: View {
         List {
             if model.squad.isEmpty {
                 ContentUnavailableView("No athletes yet", systemImage: "person.3",
-                                       description: Text("Athletes appear here when they share their data with you from Anurja. Sharing arrives with iCloud in a coming update."))
+                                       description: Text("Athletes appear here when they invite you from Anurja and you open their invitation on this device."))
             }
             ForEach(ReadinessBand.allCases.reversed(), id: \.self) { band in
                 let athletes = model.squad.filter { $0.readiness?.band == band }
@@ -232,7 +232,7 @@ struct PlanBuilderView: View {
                     }
                     .disabled(items.isEmpty)
                 } footer: {
-                    Text("Sending plans to athletes arrives with sharing in a coming update.")
+                    Text("Plans start on this device. Sending a plan to an athlete is not part of sharing yet: athletes share their data with you, not the other way.")
                 }
             }
             .dropDestination(for: String.self) { ids, _ in

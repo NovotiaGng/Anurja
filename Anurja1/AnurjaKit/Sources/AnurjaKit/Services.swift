@@ -1,3 +1,4 @@
+import CloudKit
 import Foundation
 import Observation
 
@@ -58,18 +59,56 @@ public protocol ReadinessProvider: AnyObject {
     func alerts(on date: Date) async -> [BaselineAlert]
 }
 
+/// The kinds of record the local store holds; sync uses the same names.
+public enum StoreKind: String, CaseIterable, Sendable {
+    case workout, meal, favourite, water, profile
+}
+
+/// What sync needs from the local store: raw records by kind and key, so
+/// changes from iCloud are applied without knowing each domain type.
+@MainActor
+public protocol SyncableStore: AnyObject {
+    func record(kind: StoreKind, key: String) -> (date: Date, payload: Data)?
+    func keys() -> [(kind: StoreKind, key: String)]
+    func applyRemote(kind: StoreKind, key: String, date: Date, payload: Data)
+    func deleteRemote(kind: StoreKind, key: String)
+}
+
+/// The person's own data in their private iCloud database, and summaries
+/// shared with coaches (spec 10.4, 13). Nothing syncs until the person
+/// signs in with Apple and turns syncing on.
 @MainActor
 public protocol SyncService: AnyObject {
     var state: SyncState { get }
     var shares: [CoachShare] { get }
-    func enqueue(_ workout: Workout)
+    /// The Sign in with Apple user, if signed in.
+    var accountName: String? { get }
+    var isSyncEnabled: Bool { get }
+    /// Called after changes from another device were applied to the store.
+    var onRemoteChange: (() -> Void)? { get set }
+    func signedIn(userID: String, name: String?)
+    func signOut()
+    func setSyncEnabled(_ enabled: Bool) async
+    func enqueueSave(kind: StoreKind, key: String)
+    func enqueueDeletion(kind: StoreKind, key: String)
+    /// Publishes the athlete's summary to every coach, filtered per coach.
+    func publish(_ summary: AthleteSummary) async
+    /// The container an invitation is shared from; nil until signed in.
+    var shareContainer: CKContainer? { get }
+    /// Creates a coach's zone and its share. Nothing is shared with the
+    /// coach until the athlete turns on data types for them.
+    func prepareShare(name: String, role: CoachRole) async throws -> CKShare
     func update(_ share: CoachShare)
     func revoke(shareID: String, deleteSharedData: Bool) async
+    /// Deletes everything Anurja holds in iCloud and stops all sharing.
+    func deleteAllCloudData() async
 }
 
 @MainActor
 public protocol SquadService: AnyObject {
     func athletes() async -> [AthleteSummary]
+    /// The coach accepts an athlete's invitation.
+    func accept(_ metadata: CKShare.Metadata) async -> Bool
 }
 
 @MainActor
@@ -91,6 +130,8 @@ public protocol ExerciseDetectionService: AnyObject {
 @MainActor
 public protocol HomeEnvironmentService: AnyObject {
     var isAvailable: Bool { get }
+    /// Asks for Home access. Nothing reads the Home app before this.
+    func requestAccess() async -> Bool
     func places() async -> [HomePlace]
     func run(sceneID: String, placeID: String) async throws
 }
@@ -107,6 +148,8 @@ public protocol EquipmentTagService: AnyObject {
 @MainActor
 public protocol DeviceConnectionService: AnyObject {
     var sources: [DataSource] { get }
+    /// Live readings from a connected Bluetooth heart rate sensor.
+    var onHeartRate: ((HeartRatePoint) -> Void)? { get set }
     func isAvailable(_ route: DataRoute) -> Bool
     func connect(_ route: DataRoute) async -> Bool
     func disconnect(sourceID: String, deleteImported: Bool) async
@@ -260,19 +303,33 @@ public final class UnavailableReadiness: ReadinessProvider {
 
 @MainActor
 public final class LocalOnlySync: SyncService {
+    public struct NotAvailable: Error {}
+
     public init() {}
 
     public var state: SyncState { .notSignedIn }
     public var shares: [CoachShare] { [] }
-    public func enqueue(_ workout: Workout) {}
+    public var accountName: String? { nil }
+    public var isSyncEnabled: Bool { false }
+    public var onRemoteChange: (() -> Void)?
+    public func signedIn(userID: String, name: String?) {}
+    public func signOut() {}
+    public func setSyncEnabled(_ enabled: Bool) async {}
+    public func enqueueSave(kind: StoreKind, key: String) {}
+    public func enqueueDeletion(kind: StoreKind, key: String) {}
+    public func publish(_ summary: AthleteSummary) async {}
+    public var shareContainer: CKContainer? { nil }
+    public func prepareShare(name: String, role: CoachRole) async throws -> CKShare { throw NotAvailable() }
     public func update(_ share: CoachShare) {}
     public func revoke(shareID: String, deleteSharedData: Bool) async {}
+    public func deleteAllCloudData() async {}
 }
 
 @MainActor
 public final class EmptySquad: SquadService {
     public init() {}
     public func athletes() async -> [AthleteSummary] { [] }
+    public func accept(_ metadata: CKShare.Metadata) async -> Bool { false }
 }
 
 @MainActor
@@ -299,6 +356,7 @@ public final class UnavailableHome: HomeEnvironmentService {
     public init() {}
 
     public var isAvailable: Bool { false }
+    public func requestAccess() async -> Bool { false }
     public func places() async -> [HomePlace] { [] }
     public func run(sceneID: String, placeID: String) async throws { throw NotAvailable() }
 }
@@ -321,6 +379,7 @@ public final class NoDeviceConnections: DeviceConnectionService {
     public init() {}
 
     public var sources: [DataSource] { [] }
+    public var onHeartRate: ((HeartRatePoint) -> Void)?
     public func isAvailable(_ route: DataRoute) -> Bool { false }
     public func connect(_ route: DataRoute) async -> Bool { false }
     public func disconnect(sourceID: String, deleteImported: Bool) async {}

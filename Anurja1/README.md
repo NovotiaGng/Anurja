@@ -41,19 +41,43 @@ iPad: a sidebar with the same sections plus the coach dashboard (Squad, Compare,
 
 Run the package tests with `swift test` in `AnurjaKit/`. `project.yml` describes the project for [XcodeGen](https://github.com/yonaskolb/XcodeGen); the checked-in `Anurja.xcodeproj` is kept in step with it by hand.
 
+## Services (Phase 5)
+
+| Service | Implementation | Where |
+|---|---|---|
+| Storage | SwiftData, versioned schema (`AnurjaSchemaV1`), file protected until first unlock | `AnurjaKit/Store.swift` |
+| Readiness and load | Pure Swift engine: sleep, HRV and resting HR against a 28-day per-device baseline, session load (minutes × RPE), acute 7-day against chronic 28-day load, data-quality flags | `AnurjaKit/Readiness.swift` |
+| Wearable data | One normalised model, source priority and de-duplication | `AnurjaKit/Normalization.swift` |
+| Apple Health | Read and write, background delivery | `Shared/HealthKitProvider.swift` |
+| Watch | Live HKWorkoutSession on the watch; vitals sent to the phone, which is the only writer to Health | `AnurjaWatch/LiveWorkout.swift`, `Shared/WatchLink.swift` |
+| iCloud and coach sharing | CKSyncEngine on the private database; one CKShare zone per coach with a filtered summary; Sign in with Apple | `Anurja/CloudSync.swift` |
+| Home, NFC, QR, Bluetooth | HomeKit rooms, sensors and scenes; NDEF tags; VisionKit QR; Bluetooth heart rate | `Anurja/Hardware.swift` |
+| Notifications | Local, with quiet hours | `Anurja/LocalNotifications.swift` |
+
+Debug builds accept `-AnurjaInMemoryStore` to start from an empty store without iCloud (the UI tests use it).
+
 ## Signing
 
-Set a Development Team on all four targets before running on a device. The App Group `group.com.novotia.anurja` must be enabled for the iPhone app, the widget, the watch app and the watch widget. HealthKit must be enabled on the iPhone app.
+Set a Development Team on all four targets before running on a device. Enable these capabilities:
+
+- App Group `group.com.novotia.anurja` on the iPhone app, the widget, the watch app and the watch widget.
+- HealthKit (with background delivery) on the iPhone app, and HealthKit on the watch app.
+- iCloud with CloudKit, container `iCloud.com.novotia.anurja`, Push Notifications and Sign in with Apple on the iPhone app.
+- HomeKit, and NFC Tag Reading, on the iPhone app.
 
 ## Info.plist
 
 - `NSCameraUsageDescription`: rep counting and equipment QR codes, processed on device.
-- `NSHealthShareUsageDescription`: workouts and the vitals the person allows.
+- `NSHealthShareUsageDescription` and `NSHealthUpdateUsageDescription`: workouts, meals, water and the vitals the person allows.
+- `NSHomeKitUsageDescription`, `NFCReaderUsageDescription`, `NSBluetoothAlwaysUsageDescription`: room conditions and scenes, equipment tags, heart rate sensors.
+- `UIBackgroundModes` `remote-notification` (iCloud changes) and `CKSharingSupported` (coach invitations).
 - `NSSupportsLiveActivities`: the workout in progress.
 - iPhone portrait; iPad all orientations. Localisations `en`, `hi`, `ta`.
 
-## Limitations (until Phases 5 and 6)
+## Limitations
 
-- Every service is a stand-in: data lives in memory and is gone after a relaunch; Apple Health, iCloud sharing, Home, NFC, QR scanning, Bluetooth and camera detection report "not available".
+- Camera exercise detection arrives in Phase 6.
+- Watch brand accounts, aggregators and file import (FIT, GPX, TCX) are not available. Bluetooth fitness machines (FTMS) and power meters have tested decoders but are not connected yet.
+- Workouts start on the iPhone; the watch joins them.
 - Strings added in Phase 4 are in English; Hindi and Tamil fall back to English until translated in `Shared/Localizable.xcstrings`.
 - Library content (sport, exercise and food names, cues) is English data.

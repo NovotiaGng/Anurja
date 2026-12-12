@@ -40,8 +40,8 @@ public enum AnurjaMigrationPlan: SchemaMigrationPlan {
 }
 
 @MainActor
-public final class SwiftDataStore: WorkoutRepository, ProfileStore, NutritionRepository {
-    enum Kind: String { case workout, meal, favourite, water, profile }
+public final class SwiftDataStore: WorkoutRepository, ProfileStore, NutritionRepository, SyncableStore {
+    typealias Kind = StoreKind
 
     public let container: ModelContainer
     private var context: ModelContext { container.mainContext }
@@ -141,10 +141,37 @@ public final class SwiftDataStore: WorkoutRepository, ProfileStore, NutritionRep
 
     public func saveAsFavourite(_ meal: MealEntry) {
         guard !savedMeals().contains(where: { $0.name == meal.name && $0.servings == meal.servings }) else { return }
-        put(meal, kind: .favourite, key: "\(meal.name)|\(meal.servings)", date: meal.date)
+        put(meal, kind: .favourite, key: Self.favouriteKey(meal), date: meal.date)
     }
 
+    public static func favouriteKey(_ meal: MealEntry) -> String { "\(meal.name)|\(meal.servings)" }
+
     public func deleteAllNutrition() { removeAll([.meal, .favourite, .water]) }
+
+    // MARK: SyncableStore
+
+    public func record(kind: StoreKind, key: String) -> (date: Date, payload: Data)? {
+        item(kind, key: key).map { ($0.date, $0.payload) }
+    }
+
+    public func keys() -> [(kind: StoreKind, key: String)] {
+        ((try? context.fetch(FetchDescriptor<StoredItem>())) ?? []).compactMap { item in
+            StoreKind(rawValue: item.kind).map { ($0, item.key) }
+        }
+    }
+
+    public func applyRemote(kind: StoreKind, key: String, date: Date, payload: Data) {
+        if let existing = item(kind, key: key) {
+            existing.payload = payload
+            existing.date = date
+            existing.updated = Date()
+        } else {
+            context.insert(StoredItem(kind: kind.rawValue, key: key, date: date, payload: payload))
+        }
+        save()
+    }
+
+    public func deleteRemote(kind: StoreKind, key: String) { remove(kind, key: key) }
 
     /// Wipes the whole store (spec 13, delete my data).
     public func deleteAllData() {

@@ -80,8 +80,15 @@ public enum SeasonPhase: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// A preloaded sport profile (spec 5.2). Coaches edit these in Phase 5,
-/// when the library becomes versioned data.
+/// The version of the bundled sport, training, program and equipment
+/// libraries. Raise it whenever their content changes, so saved plans and
+/// exports say which library they were built from.
+public enum LibraryVersion {
+    public static let current = "2026.1"
+}
+
+/// A preloaded sport profile (spec 5.2). Coaches shape training through the
+/// plan builder; the profiles themselves are bundled and versioned.
 public struct SportProfile: Codable, Hashable, Identifiable, Sendable {
     public let id: String
     public let name: String

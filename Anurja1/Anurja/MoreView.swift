@@ -1,4 +1,6 @@
 import AnurjaKit
+import CloudKit
+import AuthenticationServices
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -170,8 +172,16 @@ struct DataSourceView: View {
         .navigationTitle(source.name)
         .onChange(of: source) { _, value in model.services.devices.update(value) }
         .confirmationDialog("Disconnect \(source.name)?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
-            Button("Disconnect and keep imported data") { disconnect(deleting: false) }
-            Button("Disconnect and delete imported data", role: .destructive) { disconnect(deleting: true) }
+            if source.route.keepsCopies {
+                Button("Disconnect and keep imported data") { disconnect(deleting: false) }
+                Button("Disconnect and delete imported data", role: .destructive) { disconnect(deleting: true) }
+            } else {
+                Button("Disconnect", role: .destructive) { disconnect(deleting: false) }
+            }
+        } message: {
+            if !source.route.keepsCopies {
+                Text("Readings already saved in your workouts stay. Anurja keeps no other copy.")
+            }
         }
     }
 
@@ -183,27 +193,39 @@ struct DataSourceView: View {
     }
 }
 
-/// Who you share with, per data type, with revoke (spec 10.4, 13).
+/// iCloud sync and who you share with, per data type, with revoke
+/// (spec 10.4, 11.7, 13).
 struct SharingView: View {
     @Environment(AppModel.self) private var model
+    @State private var inviting = false
 
     var body: some View {
         let sync = model.services.sync
         List {
             Section {
-                switch sync.state {
-                case .notSignedIn:
-                    Label("Sharing needs iCloud and Sign in with Apple, which arrive in a coming update. Your data stays on this device.", systemImage: "icloud.slash")
-                case .idle(let last):
-                    Label(last.map { String(localized: "Synced \($0.formatted(.relative(presentation: .named)))") } ?? String(localized: "Ready to sync"), systemImage: "checkmark.icloud")
-                case .syncing:
-                    Label("Syncing…", systemImage: "arrow.triangle.2.circlepath.icloud")
-                case .pending(let count):
-                    Label("\(count) changes waiting to sync", systemImage: "icloud.and.arrow.up")
+                if let name = sync.accountName {
+                    LabeledContent("Account", value: name)
+                    Toggle("Sync with iCloud", isOn: Binding(get: { sync.isSyncEnabled }, set: { on in
+                        Task { await sync.setSyncEnabled(on) }
+                    }))
+                    status(sync.state)
+                } else {
+                    SignInWithAppleButton(.signIn) { request in
+                        request.requestedScopes = [.fullName]
+                    } onCompletion: { result in
+                        guard case .success(let authorization) = result, let credential = authorization.credential as? ASAuthorizationAppleIDCredential else { return }
+                        let name = credential.fullName.map { PersonNameComponentsFormatter.localizedString(from: $0, style: .default) }.flatMap { $0.isEmpty ? nil : $0 }
+                        sync.signedIn(userID: credential.user, name: name)
+                    }
+                    .frame(height: 44)
                 }
+            } header: {
+                Text("iCloud")
+            } footer: {
+                Text("Your data goes to your own private iCloud, only after you turn syncing on. Anurja's team cannot read it.")
             }
-            if !sync.shares.isEmpty {
-                Section("Shared with") {
+            if sync.accountName != nil {
+                Section {
                     ForEach(sync.shares) { share in
                         NavigationLink { ShareDetailView(share: share) } label: {
                             VStack(alignment: .leading) {
@@ -212,10 +234,84 @@ struct SharingView: View {
                             }
                         }
                     }
+                    if needsGuardian {
+                        Text("A parent or guardian needs to give consent before you share with a coach.").font(.footnote).foregroundStyle(Color.muted)
+                    } else {
+                        Button { inviting = true } label: { Label("Invite a coach or trainer", systemImage: "person.badge.plus") }
+                    }
+                } header: {
+                    Text("Shared with")
+                } footer: {
+                    Text("A coach sees nothing until you choose what to share with them. You can stop at any time.")
                 }
             }
         }
         .navigationTitle("Sharing")
+        .sheet(isPresented: $inviting) { InviteCoachView() }
+    }
+
+    private var needsGuardian: Bool {
+        guard let profile = model.profile else { return true }
+        return profile.isMinor && profile.parentalConsent == nil
+    }
+
+    @ViewBuilder
+    private func status(_ state: SyncState) -> some View {
+        switch state {
+        case .notSignedIn:
+            Label("Not syncing. Your data stays on this device. If syncing does not turn on, check that you are signed in to iCloud in Settings.", systemImage: "icloud.slash")
+        case .idle(let last):
+            Label(last.map { String(localized: "Synced \($0.formatted(.relative(presentation: .named)))") } ?? String(localized: "Ready to sync"), systemImage: "checkmark.icloud")
+        case .syncing:
+            Label("Syncing…", systemImage: "arrow.triangle.2.circlepath.icloud")
+        case .pending(let count):
+            Label("\(count) changes waiting to sync", systemImage: "icloud.and.arrow.up")
+        }
+    }
+}
+
+/// Name the coach, then send the iCloud invitation through Messages, Mail or
+/// any other sharing option.
+struct InviteCoachView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var role = CoachRole.coach
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Coach's name", text: $name).textContentType(.name)
+                Picker("Role", selection: $role) {
+                    ForEach(CoachRole.allCases, id: \.self) { Text($0.label).tag($0) }
+                }
+                if let container = model.services.sync.shareContainer {
+                    let sync = model.services.sync
+                    let (coachName, coachRole) = (name, role)
+                    ShareLink(item: CoachInvite(container: container) { try await sync.prepareShare(name: coachName, role: coachRole) },
+                              preview: SharePreview(Text("Anurja training data"))) {
+                        Label("Send invitation", systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .navigationTitle("Invite a coach")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
+}
+
+/// An iCloud share made only when the person picks how to send it.
+struct CoachInvite: Transferable {
+    let container: CKContainer
+    let prepare: @Sendable () async throws -> CKShare
+
+    static var transferRepresentation: some TransferRepresentation {
+        CKShareTransferRepresentation { invite in
+            .prepareShare(container: invite.container) { try await invite.prepare() }
+        }
     }
 }
 
@@ -316,13 +412,26 @@ struct ExportFile: Transferable {
 struct HomeScenesView: View {
     @Environment(AppModel.self) private var model
     @State private var running: String?
+    @AppStorage(AppSettings.sleepRoomKey) private var sleepRoomID = ""
 
     var body: some View {
         List {
-            if !model.services.home.isAvailable || model.places.isEmpty {
+            if !model.services.home.isAvailable {
                 Section {
-                    Label("Home view needs access to your Home app, which arrives in a coming update.", systemImage: "house")
-                        .foregroundStyle(Color.muted)
+                    Button { Task { await model.connectHome() } } label: { Label("Connect the Home app", systemImage: "house") }
+                } footer: {
+                    Text("Anurja reads room temperature, humidity and air quality, and runs scenes you made in the Home app. If you said no before, allow Home in Settings.")
+                }
+            } else if model.places.isEmpty {
+                Section { Label("No homes in the Home app yet.", systemImage: "house").foregroundStyle(Color.muted) }
+            } else {
+                Section {
+                    Picker("Bedroom", selection: $sleepRoomID) {
+                        Text("None").tag("")
+                        ForEach(model.places.flatMap(\.rooms)) { Text($0.name).tag($0.id) }
+                    }
+                } footer: {
+                    Text("Its overnight temperature counts towards your readiness.")
                 }
             }
             ForEach(model.places) { place in

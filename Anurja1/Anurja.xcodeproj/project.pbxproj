@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B5B6001CDC7600001F0A0D86 /* Hardware.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDC7500001F08746D /* Hardware.swift */; };
+		B5B6001CDB6800001D5A9528 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDB6700001D58FC0F /* CloudSync.swift */; };
+		B5B6001CDB6600001D5762F6 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDB6500001D55C9DD /* Keychain.swift */; };
 		B5B6001CD9DC00001AE1C27C /* LiveWorkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD9DB00001AE02963 /* LiveWorkout.swift */; };
 		B5B6001CD92F000019CD4C97 /* LocalNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD92E000019CBB37E /* LocalNotifications.swift */; };
 		B5B6001CD92D000019CA1A65 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD92B000019C6E833 /* WatchLink.swift */; };
@@ -125,6 +128,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B5B6001CDC7500001F08746D /* Hardware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hardware.swift; sourceTree = "<group>"; };
+		B5B6001CDB6700001D58FC0F /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
+		B5B6001CDB6500001D55C9DD /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		B5B6001CD9DB00001AE02963 /* LiveWorkout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveWorkout.swift; sourceTree = "<group>"; };
 		B5B6001CD92E000019CBB37E /* LocalNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNotifications.swift; sourceTree = "<group>"; };
 		B5B6001CD92B000019C6E833 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
@@ -260,6 +266,9 @@
 		F42B398B88DB828389B418F8 /* Anurja */ = {
 			isa = PBXGroup;
 			children = (
+				B5B6001CDC7500001F08746D /* Hardware.swift */,
+				B5B6001CDB6700001D58FC0F /* CloudSync.swift */,
+				B5B6001CDB6500001D55C9DD /* Keychain.swift */,
 				B5B6001CD92E000019CBB37E /* LocalNotifications.swift */,
 				A4A54E00001B0000D2034335 /* Intents.swift */,
 				A4A54E0000190000D2030557 /* CoachViews.swift */,
@@ -533,6 +542,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B5B6001CDC7600001F0A0D86 /* Hardware.swift in Sources */,
+				B5B6001CDB6800001D5A9528 /* CloudSync.swift in Sources */,
+				B5B6001CDB6600001D5762F6 /* Keychain.swift in Sources */,
 				B5B6001CD92F000019CD4C97 /* LocalNotifications.swift in Sources */,
 				B5B6001CD92C000019C8814C /* WatchLink.swift in Sources */,
 				B5B6001CD929000019C3B601 /* HealthKitProvider.swift in Sources */,

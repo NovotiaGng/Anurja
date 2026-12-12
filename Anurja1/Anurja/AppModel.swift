@@ -1,4 +1,5 @@
 import AnurjaKit
+import CloudKit
 import Foundation
 import Observation
 
@@ -48,11 +49,18 @@ extension Services {
             services.workouts = store
             services.profiles = store
             services.nutrition = store
+            if !inMemory {
+                services.sync = CloudKitSync(store: store)
+                services.squad = CloudKitSquad()
+            }
         } else {
             services.storageUnavailable = true
         }
         let health = HealthKitProvider()
         services.health = health
+        services.home = HomeKitEnvironment()
+        services.tags = EquipmentTags()
+        services.devices = DeviceConnections(health: health)
         let profiles = services.profiles
         services.notifications = LocalNotifications { profiles.load()?.quietHours ?? QuietHours() }
         services.readiness = EngineReadinessProvider(health: health, workouts: services.workouts, nutrition: services.nutrition, profiles: profiles,
@@ -68,7 +76,7 @@ enum AppSettings {
     static let maxTemperatureKey = "gym.maxTemperature"
     static let maxHumidityKey = "gym.maxHumidity"
 
-    static var sleepRoomID: String? { UserDefaults.standard.string(forKey: sleepRoomKey) }
+    static var sleepRoomID: String? { UserDefaults.standard.string(forKey: sleepRoomKey).flatMap { $0.isEmpty ? nil : $0 } }
 
     static var heatLimits: HeatAlertLimits {
         let defaults = UserDefaults.standard
@@ -103,6 +111,8 @@ final class AppModel {
     var recorder: WorkoutRecorder?
     /// Watch vitals that arrived while a workout was still being recorded.
     private var pendingVitals: SessionVitals?
+    /// Readings from a Bluetooth strap during the current workout.
+    private var strapHeartRate: [HeartRatePoint] = []
     /// The workout just saved, shown as a summary until dismissed.
     private(set) var finished: FinishedWorkout?
 
@@ -118,6 +128,13 @@ final class AppModel {
         services.companion.activate()
         services.health.observeChanges { [weak self] in
             Task { @MainActor in await self?.refresh() }
+        }
+        services.devices.onHeartRate = { [weak self] point in
+            guard let self, self.recorder != nil else { return }
+            self.strapHeartRate.append(point)
+        }
+        services.sync.onRemoteChange = { [weak self] in
+            self?.reload()
         }
     }
 
@@ -137,6 +154,36 @@ final class AppModel {
         for alert in await services.readiness.alerts(on: now) {
             await services.notifications.alert(id: alert.identifier(on: now), title: alert.title, body: alert.body)
         }
+        if !services.sync.shares.isEmpty {
+            await services.sync.publish(await athleteSummary(now: now))
+        }
+    }
+
+    /// What a coach may see, before each coach's own filter is applied.
+    func athleteSummary(now: Date = Date()) async -> AthleteSummary {
+        let calendar = Calendar.current
+        let start = calendar.date(byAdding: .day, value: -14, to: calendar.startOfDay(for: now)) ?? now
+        func daily(_ kind: VitalKind) async -> [Double] {
+            let samples = await services.health.samples(kind, from: start, to: now)
+            return Dictionary(grouping: samples) { calendar.startOfDay(for: $0.date) }
+                .sorted { $0.key < $1.key }
+                .map { $0.value.map(\.value).reduce(0, +) / Double($0.value.count) }
+        }
+        let target = targets?.waterMillilitres ?? 0
+        let adherence: Double? = target > 0 ? (0..<7).compactMap { offset -> Double? in
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: now) else { return nil }
+            return min(1, Double(waterMillilitres(on: day, calendar: calendar)) / Double(target))
+        }.reduce(0, +) / 7 : nil
+        return AthleteSummary(id: services.sync.accountName ?? "me", name: profile?.name ?? "", sportID: profile?.primarySportID, readiness: readiness,
+                              weeklyLoad: TrainingLoad.weeklyTotals(workouts, weeks: 6, endingOn: now), sleepHours: await daily(.sleep),
+                              hrv: await daily(.heartRateVariability), nutritionAdherence: adherence, recentWorkouts: Array(workouts.prefix(10)))
+    }
+
+    /// The coach opened an athlete's invitation.
+    func acceptShare(_ metadata: CKShare.Metadata) async {
+        if await services.squad.accept(metadata) {
+            squad = await services.squad.athletes()
+        }
     }
 
     // MARK: Profile
@@ -149,6 +196,7 @@ final class AppModel {
 
     func save(_ profile: UserProfile) {
         services.profiles.save(profile)
+        services.sync.enqueueSave(kind: .profile, key: "me")
         self.profile = profile
         publishGlance()
     }
@@ -184,6 +232,7 @@ final class AppModel {
     // MARK: Workouts
 
     func start(_ plan: WorkoutPlan) {
+        strapHeartRate = []
         let recorder = WorkoutRecorder(plan: plan)
         self.recorder = recorder
         services.liveActivity.start(title: plan.title, detail: plan.mode.name, startDate: recorder.start)
@@ -206,9 +255,14 @@ final class AppModel {
         let comparison = recorder.comparison
         var workout = recorder.finish(rpe: rpe, note: note)
         if let vitals = pendingVitals, workout.overlaps(vitals) { workout.apply(vitals, age: profile?.age()) }
+        // A chest strap outranks the watch for heart rate during a session (spec 9.3).
+        if !strapHeartRate.isEmpty {
+            workout.apply(SessionVitals(start: workout.start, end: workout.end, heartRate: strapHeartRate, activeEnergyKilocalories: nil), age: profile?.age())
+        }
         pendingVitals = nil
+        strapHeartRate = []
         services.workouts.save(workout)
-        services.sync.enqueue(workout)
+        services.sync.enqueueSave(kind: .workout, key: workout.id.uuidString)
         services.liveActivity.end()
         let health = services.health
         Task { _ = await health.save(workout) }
@@ -226,7 +280,7 @@ final class AppModel {
         } else if var workout = workouts.first(where: { $0.sourceID == nil && $0.overlaps(vitals) }) {
             workout.apply(vitals, age: profile?.age())
             services.workouts.save(workout)
-            services.sync.enqueue(workout)
+            services.sync.enqueueSave(kind: .workout, key: workout.id.uuidString)
             workouts = services.workouts.workouts()
         }
     }
@@ -242,6 +296,7 @@ final class AppModel {
 
     func delete(_ workout: Workout) {
         services.workouts.delete(id: workout.id)
+        services.sync.enqueueDeletion(kind: .workout, key: workout.id.uuidString)
         workouts = services.workouts.workouts()
     }
 
@@ -266,6 +321,7 @@ final class AppModel {
     func logWater(_ millilitres: Int, at date: Date = Date()) {
         let entry = WaterEntry(date: date, millilitres: millilitres)
         services.nutrition.add(entry)
+        services.sync.enqueueSave(kind: .water, key: entry.id.uuidString)
         water = services.nutrition.water()
         let health = services.health
         Task { _ = await health.save(entry) }
@@ -274,19 +330,30 @@ final class AppModel {
 
     func add(_ meal: MealEntry, saveAsFavourite: Bool = false) {
         services.nutrition.save(meal)
+        services.sync.enqueueSave(kind: .meal, key: meal.id.uuidString)
         let health = services.health
         Task { _ = await health.save(meal) }
-        if saveAsFavourite { services.nutrition.saveAsFavourite(meal) }
+        if saveAsFavourite {
+            services.nutrition.saveAsFavourite(meal)
+            services.sync.enqueueSave(kind: .favourite, key: SwiftDataStore.favouriteKey(meal))
+        }
         meals = services.nutrition.meals()
         savedMeals = services.nutrition.savedMeals()
     }
 
     func deleteMeal(_ meal: MealEntry) {
         services.nutrition.deleteMeal(id: meal.id)
+        services.sync.enqueueDeletion(kind: .meal, key: meal.id.uuidString)
         meals = services.nutrition.meals()
     }
 
     // MARK: Home view
+
+    func connectHome() async {
+        if await services.home.requestAccess() {
+            places = await services.home.places()
+        }
+    }
 
     func run(_ scene: HomeScene, in place: HomePlace) async {
         do {
@@ -324,6 +391,8 @@ final class AppModel {
         services.nutrition.deleteAllNutrition()
         services.profiles.clear()
         services.notifications.cancelAll()
+        let sync = services.sync
+        Task { await sync.deleteAllCloudData() }
         recorder = nil
         readiness = nil
         reload()

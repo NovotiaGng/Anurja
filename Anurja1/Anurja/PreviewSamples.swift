@@ -1,5 +1,6 @@
 #if DEBUG
 import AnurjaKit
+import CloudKit
 import Foundation
 
 // PREVIEW SAMPLE DATA. Used only by SwiftUI previews; compiled out of
@@ -41,6 +42,8 @@ final class PreviewReadiness: ReadinessProvider {
 
 @MainActor
 final class PreviewSquad: SquadService {
+    func accept(_ metadata: CKShare.Metadata) async -> Bool { false }
+
     func athletes() async -> [AthleteSummary] {
         [
             AthleteSummary(id: "a", name: "Sample Athlete A", sportID: "cricket", readiness: ReadinessSnapshot(date: Date(), score: 82, drivers: []),

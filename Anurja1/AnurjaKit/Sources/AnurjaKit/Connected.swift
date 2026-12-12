@@ -120,6 +120,16 @@ public enum DataRoute: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
+    /// Routes that bring in a separate copy of the data, which can be
+    /// deleted on disconnect. Apple Health is read in place, and a live
+    /// sensor's readings only become part of workouts.
+    public var keepsCopies: Bool {
+        switch self {
+        case .vendorCloud, .aggregator, .fileImport: true
+        case .healthKit, .bluetoothHeartRate: false
+        }
+    }
+
     public var name: String {
         switch self {
         case .healthKit: "Apple Health"
@@ -234,6 +244,23 @@ public struct AthleteSummary: Codable, Hashable, Identifiable, Sendable {
         self.hrv = hrv
         self.nutritionAdherence = nutritionAdherence
         self.recentWorkouts = recentWorkouts
+    }
+
+    /// Only what the athlete chose to share with this coach (spec 9.4, 13):
+    /// readiness when any vital is shared, sleep and HRV per type, load and
+    /// workouts with workouts, adherence with nutrition. Notes stay private.
+    public func filtered(for share: CoachShare) -> AthleteSummary {
+        AthleteSummary(id: id, name: name, sportID: sportID,
+                       readiness: share.sharedTypes.isEmpty ? nil : readiness,
+                       weeklyLoad: share.sharesWorkouts ? weeklyLoad : [],
+                       sleepHours: share.sharedTypes.contains(.sleep) ? sleepHours : [],
+                       hrv: share.sharedTypes.contains(.heartRateVariability) ? hrv : [],
+                       nutritionAdherence: share.sharesNutrition ? nutritionAdherence : nil,
+                       recentWorkouts: share.sharesWorkouts ? recentWorkouts.map { workout in
+                           var shared = workout
+                           shared.note = ""
+                           return shared
+                       } : [])
     }
 }
 

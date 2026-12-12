@@ -405,7 +405,14 @@ struct ScanEquipmentView: View {
     var body: some View {
         List {
             Section {
-                Label(model.services.tags.canScanQR ? "Point the camera at the QR code on the machine." : "QR scanning is not available on this device yet.", systemImage: "qrcode.viewfinder")
+                if model.services.tags.canScanQR {
+                    QRScannerView { resolve($0) }
+                        .frame(height: 260)
+                        .listRowInsets(EdgeInsets())
+                        .accessibilityLabel("Camera. Point it at the QR code on the machine.")
+                } else {
+                    Label("QR scanning needs a camera this device does not have.", systemImage: "qrcode.viewfinder").foregroundStyle(Color.muted)
+                }
                 if model.services.tags.canReadNFC {
                     Button {
                         Task {

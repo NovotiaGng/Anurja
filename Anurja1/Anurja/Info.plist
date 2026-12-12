@@ -26,18 +26,30 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CKSharingSupported</key>
+	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NFCReaderUsageDescription</key>
+	<string>Anurja reads and writes the NFC tags on gym equipment so a tap opens that machine.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Anurja connects to heart rate sensors you add, to record your heart rate during workouts.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Anurja uses the camera to count your reps and to scan QR codes on gym equipment. Video is processed on your device and is not saved unless you agree.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Anurja reads your workouts, heart rate, heart rate variability, sleep, steps and other vitals you allow, to show your trends and readiness.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Anurja saves the workouts, meals and water you log to Apple Health, so they appear in the Health and Fitness apps.</string>
+	<key>NSHomeKitUsageDescription</key>
+	<string>Anurja reads room temperature, humidity and air quality from your Home app and runs the scenes you choose, such as a cool bedroom before sleep.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>
