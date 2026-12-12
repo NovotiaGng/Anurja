@@ -32,6 +32,7 @@ struct MoreView: View {
             }
             Section("Reminders") {
                 NavigationLink { NotificationSettingsView() } label: { Label("Notifications and quiet hours", systemImage: "bell") }
+                NavigationLink { AcknowledgementsView() } label: { Label("Acknowledgements", systemImage: "doc.text") }
             }
             if sizeClass != .regular {
                 Section("Coach and trainer") {
@@ -367,7 +368,7 @@ struct PrivacyView: View {
                 PrivacyPoint(symbol: "video.slash", text: "No camera video is stored unless you turn on saving clips.")
             }
             Section("Consents") {
-                NavigationLink { ClipConsentView() } label: { Text("Saving detection clips") }
+                NavigationLink { ClipConsentView() } label: { Text("Camera and video") }
                 NavigationLink { SharingView() } label: { Text("Sharing with your coach") }
                 if let consent = model.profile?.parentalConsent {
                     LabeledContent("Parental consent", value: "\(consent.guardianName), \(consent.date.formatted(date: .abbreviated, time: .omitted))")
@@ -543,3 +544,21 @@ struct NotificationSettingsView: View {
     NavigationStack { NotificationSettingsView() }.environment(AppModel.preview())
 }
 #endif
+
+/// Credits and licences for third-party code and models in the app.
+struct AcknowledgementsView: View {
+    private var notices: String {
+        Bundle.main.url(forResource: "ThirdPartyNotices", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Camera rep counting uses MediaPipe and its Pose Landmarker model, by Google, under the Apache License 2.0.")
+                Text(verbatim: notices).font(.caption.monospaced()).textSelection(.enabled)
+            }
+            .padding()
+        }
+        .navigationTitle("Acknowledgements")
+    }
+}

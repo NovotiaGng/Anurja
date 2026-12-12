@@ -1,0 +1,10 @@
+# The one CocoaPods dependency (see docs/DECISIONS.md 49): MediaPipe Pose
+# Landmarker for on-device exercise detection, in the iPhone and iPad app
+# only. Everything else uses Swift Package Manager.
+platform :ios, '17.0'
+project 'Anurja.xcodeproj'
+
+target 'Anurja' do
+  use_frameworks!
+  pod 'MediaPipeTasksVision', '~> 0.10'
+end

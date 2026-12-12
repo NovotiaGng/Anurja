@@ -7,41 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B5B6001CDF74000023D22654 /* DataCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDF73000023D08D3B /* DataCollection.swift */; };
-		B5B6001CDF2E00002362497E /* MediaPipePose.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDF2D00002360B065 /* MediaPipePose.swift */; };
-		B5B6001CDF2C0000235F174C /* CameraDetection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDF2B0000235D7E33 /* CameraDetection.swift */; };
-		B5B6001CDEC5000022BA7E3D /* MotionStreamer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDEC4000022B8E524 /* MotionStreamer.swift */; };
-		B5B6001CDC7600001F0A0D86 /* Hardware.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDC7500001F08746D /* Hardware.swift */; };
-		B5B6001CDB6800001D5A9528 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDB6700001D58FC0F /* CloudSync.swift */; };
-		B5B6001CDB6600001D5762F6 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDB6500001D55C9DD /* Keychain.swift */; };
-		B5B6001CD9DC00001AE1C27C /* LiveWorkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD9DB00001AE02963 /* LiveWorkout.swift */; };
-		B5B6001CD92F000019CD4C97 /* LocalNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD92E000019CBB37E /* LocalNotifications.swift */; };
-		B5B6001CD92D000019CA1A65 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD92B000019C6E833 /* WatchLink.swift */; };
-		B5B6001CD92C000019C8814C /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD92B000019C6E833 /* WatchLink.swift */; };
-		B5B6001CD92A000019C54F1A /* HealthKitProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD928000019C21CE8 /* HealthKitProvider.swift */; };
-		B5B6001CD929000019C3B601 /* HealthKitProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD928000019C21CE8 /* HealthKitProvider.swift */; };
-		A4A54E00002D0000D2057003 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E00002C0000D2055114 /* AnurjaKit */; };
-		A4A54E00002A0000D2051336 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E0000290000D204F447 /* AnurjaKit */; };
-		A4A54E0000270000D204B669 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E0000260000D204977A /* AnurjaKit */; };
-		A4A54E0000240000D204599C /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E0000230000D2043AAD /* AnurjaKit */; };
-		A4A54E0000210000D203FCCF /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
-		A4A54E0000200000D203DDE0 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
-		A4A54E00001F0000D203BEF1 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
-		A4A54E00001E0000D203A002 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
-		A4A54E00001C0000D2036224 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001B0000D2034335 /* Intents.swift */; };
-		A4A54E00001A0000D2032446 /* CoachViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000190000D2030557 /* CoachViews.swift */; };
-		A4A54E0000180000D202E668 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000170000D202C779 /* MoreView.swift */; };
-		A4A54E0000160000D202A88A /* TrendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000150000D202899B /* TrendsView.swift */; };
-		A4A54E0000140000D2026AAC /* NutritionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000130000D2024BBD /* NutritionView.swift */; };
-		A4A54E0000120000D2022CCE /* DetectionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000110000D2020DDF /* DetectionViews.swift */; };
-		A4A54E0000100000D201EEF0 /* WorkoutViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00000F0000D201D001 /* WorkoutViews.swift */; };
-		A4A54E00000E0000D201B112 /* TrainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00000D0000D2019223 /* TrainView.swift */; };
-		A4A54E00000C0000D2017334 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00000B0000D2015445 /* TodayView.swift */; };
-		A4A54E00000A0000D2013556 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000090000D2011667 /* OnboardingView.swift */; };
-		A4A54E0000080000D200F778 /* PreviewSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000070000D200D889 /* PreviewSamples.swift */; };
-		A4A54E0000060000D200B99A /* LiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000050000D2009AAB /* LiveActivity.swift */; };
-		A4A54E0000040000D2007BBC /* Labels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000030000D2005CCD /* Labels.swift */; };
-		A4A54E0000020000D2003DDE /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000010000D2001EEF /* AppModel.swift */; };
 		04E9E92E69320C9E37DA0EC9 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FDA091E4779F38EDFC40C1F /* Theme.swift */; };
 		04EC4359EEB1E1B6A16D0718 /* FlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 165F1629CA99D279232162C2 /* FlowUITests.swift */; };
 		097BA427E61F89E6E0BB0D99 /* AnurjaWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A2EA17671B40D7FE601FDB3A /* AnurjaWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -52,13 +17,51 @@
 		4DAC15234CC243DCA9EE8103 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BDF414911EE73A316DD87D4 /* Palette.swift */; };
 		4ECD095AF8744A493DD549F4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 289A6B248383111FD2126856 /* Localizable.xcstrings */; };
 		562AB83B3FABF7E4B3C0FC9F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 289A6B248383111FD2126856 /* Localizable.xcstrings */; };
+		5886A50820D023AE6B154287 /* Pods_Anurja.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8EB653252B8E9AD09D099874 /* Pods_Anurja.framework */; };
 		61733B4CFA842D4059C44EA4 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BDF414911EE73A316DD87D4 /* Palette.swift */; };
 		61E8AADB1D565BA372DCEAC6 /* AnurjaWatchWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B11CADAD7B6161EEC7A49C /* AnurjaWatchWidget.swift */; };
 		8305743505C225CE3F8A4126 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 289A6B248383111FD2126856 /* Localizable.xcstrings */; };
+		B5B6A00000020000000000F2 /* pose_landmarker_lite.task in Resources */ = {isa = PBXBuildFile; fileRef = B5B6A00000010000000000F1 /* pose_landmarker_lite.task */; };
+		B5B6A00000040000000000F4 /* ThirdPartyNotices.txt in Resources */ = {isa = PBXBuildFile; fileRef = B5B6A00000030000000000F3 /* ThirdPartyNotices.txt */; };
 		86FF473EAC0C56D39AC10C04 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 33080C10611C01AA8A0D99BF /* PrivacyInfo.xcprivacy */; };
 		8F96B03EED46B7145A6547EB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 289A6B248383111FD2126856 /* Localizable.xcstrings */; };
 		A07D73AC9C320B8AD9463DE3 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BDF414911EE73A316DD87D4 /* Palette.swift */; };
+		A4A54E0000020000D2003DDE /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000010000D2001EEF /* AppModel.swift */; };
+		A4A54E0000040000D2007BBC /* Labels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000030000D2005CCD /* Labels.swift */; };
+		A4A54E0000060000D200B99A /* LiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000050000D2009AAB /* LiveActivity.swift */; };
+		A4A54E0000080000D200F778 /* PreviewSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000070000D200D889 /* PreviewSamples.swift */; };
+		A4A54E00000A0000D2013556 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000090000D2011667 /* OnboardingView.swift */; };
+		A4A54E00000C0000D2017334 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00000B0000D2015445 /* TodayView.swift */; };
+		A4A54E00000E0000D201B112 /* TrainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00000D0000D2019223 /* TrainView.swift */; };
+		A4A54E0000100000D201EEF0 /* WorkoutViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00000F0000D201D001 /* WorkoutViews.swift */; };
+		A4A54E0000120000D2022CCE /* DetectionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000110000D2020DDF /* DetectionViews.swift */; };
+		A4A54E0000140000D2026AAC /* NutritionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000130000D2024BBD /* NutritionView.swift */; };
+		A4A54E0000160000D202A88A /* TrendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000150000D202899B /* TrendsView.swift */; };
+		A4A54E0000180000D202E668 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000170000D202C779 /* MoreView.swift */; };
+		A4A54E00001A0000D2032446 /* CoachViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E0000190000D2030557 /* CoachViews.swift */; };
+		A4A54E00001C0000D2036224 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001B0000D2034335 /* Intents.swift */; };
+		A4A54E00001E0000D203A002 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
+		A4A54E00001F0000D203BEF1 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
+		A4A54E0000200000D203DDE0 /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
+		A4A54E0000210000D203FCCF /* WorkoutActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A54E00001D0000D2038113 /* WorkoutActivity.swift */; };
+		A4A54E0000240000D204599C /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E0000230000D2043AAD /* AnurjaKit */; };
+		A4A54E0000270000D204B669 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E0000260000D204977A /* AnurjaKit */; };
+		A4A54E00002A0000D2051336 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E0000290000D204F447 /* AnurjaKit */; };
+		A4A54E00002D0000D2057003 /* AnurjaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A4A54E00002C0000D2055114 /* AnurjaKit */; };
 		AC7AF2AC55549D470AFD8672 /* AnurjaWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 53B4ED0FC389A6D3F13AA505 /* AnurjaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B5B6001CD929000019C3B601 /* HealthKitProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD928000019C21CE8 /* HealthKitProvider.swift */; };
+		B5B6001CD92A000019C54F1A /* HealthKitProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD928000019C21CE8 /* HealthKitProvider.swift */; };
+		B5B6001CD92C000019C8814C /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD92B000019C6E833 /* WatchLink.swift */; };
+		B5B6001CD92D000019CA1A65 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD92B000019C6E833 /* WatchLink.swift */; };
+		B5B6001CD92F000019CD4C97 /* LocalNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD92E000019CBB37E /* LocalNotifications.swift */; };
+		B5B6001CD9DC00001AE1C27C /* LiveWorkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CD9DB00001AE02963 /* LiveWorkout.swift */; };
+		B5B6001CDB6600001D5762F6 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDB6500001D55C9DD /* Keychain.swift */; };
+		B5B6001CDB6800001D5A9528 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDB6700001D58FC0F /* CloudSync.swift */; };
+		B5B6001CDC7600001F0A0D86 /* Hardware.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDC7500001F08746D /* Hardware.swift */; };
+		B5B6001CDEC5000022BA7E3D /* MotionStreamer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDEC4000022B8E524 /* MotionStreamer.swift */; };
+		B5B6001CDF2C0000235F174C /* CameraDetection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDF2B0000235D7E33 /* CameraDetection.swift */; };
+		B5B6001CDF2E00002362497E /* MediaPipePose.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDF2D00002360B065 /* MediaPipePose.swift */; };
+		B5B6001CDF74000023D22654 /* DataCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDF73000023D08D3B /* DataCollection.swift */; };
 		DEF5B03B2C71FB4E8773FB2A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 09E6153FF0A2D17808B66BAE /* Assets.xcassets */; };
 		E476D37D951C22E2DCCAB159 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BDF414911EE73A316DD87D4 /* Palette.swift */; };
 		FED4A64A655150C16BFD240D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 24C544B4939976BBA753BBD1 /* Assets.xcassets */; };
@@ -132,32 +135,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		B5B6001CDF73000023D08D3B /* DataCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataCollection.swift; sourceTree = "<group>"; };
-		B5B6001CDF2D00002360B065 /* MediaPipePose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPipePose.swift; sourceTree = "<group>"; };
-		B5B6001CDF2B0000235D7E33 /* CameraDetection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraDetection.swift; sourceTree = "<group>"; };
-		B5B6001CDEC4000022B8E524 /* MotionStreamer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionStreamer.swift; sourceTree = "<group>"; };
-		B5B6001CDC7500001F08746D /* Hardware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hardware.swift; sourceTree = "<group>"; };
-		B5B6001CDB6700001D58FC0F /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
-		B5B6001CDB6500001D55C9DD /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
-		B5B6001CD9DB00001AE02963 /* LiveWorkout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveWorkout.swift; sourceTree = "<group>"; };
-		B5B6001CD92E000019CBB37E /* LocalNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNotifications.swift; sourceTree = "<group>"; };
-		B5B6001CD92B000019C6E833 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
-		B5B6001CD928000019C21CE8 /* HealthKitProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitProvider.swift; sourceTree = "<group>"; };
-		A4A54E00001D0000D2038113 /* WorkoutActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutActivity.swift; sourceTree = "<group>"; };
-		A4A54E00001B0000D2034335 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
-		A4A54E0000190000D2030557 /* CoachViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachViews.swift; sourceTree = "<group>"; };
-		A4A54E0000170000D202C779 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
-		A4A54E0000150000D202899B /* TrendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendsView.swift; sourceTree = "<group>"; };
-		A4A54E0000130000D2024BBD /* NutritionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionView.swift; sourceTree = "<group>"; };
-		A4A54E0000110000D2020DDF /* DetectionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetectionViews.swift; sourceTree = "<group>"; };
-		A4A54E00000F0000D201D001 /* WorkoutViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutViews.swift; sourceTree = "<group>"; };
-		A4A54E00000D0000D2019223 /* TrainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainView.swift; sourceTree = "<group>"; };
-		A4A54E00000B0000D2015445 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
-		A4A54E0000090000D2011667 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
-		A4A54E0000070000D200D889 /* PreviewSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSamples.swift; sourceTree = "<group>"; };
-		A4A54E0000050000D2009AAB /* LiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivity.swift; sourceTree = "<group>"; };
-		A4A54E0000030000D2005CCD /* Labels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Labels.swift; sourceTree = "<group>"; };
-		A4A54E0000010000D2001EEF /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		09E6153FF0A2D17808B66BAE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		165F1629CA99D279232162C2 /* FlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowUITests.swift; sourceTree = "<group>"; };
 		24C544B4939976BBA753BBD1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -165,12 +142,43 @@
 		289A6B248383111FD2126856 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		2BDF414911EE73A316DD87D4 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		2DB1AD3CA561DBB1B97FB9CA /* AnurjaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnurjaApp.swift; sourceTree = "<group>"; };
+		B5B6A00000010000000000F1 /* pose_landmarker_lite.task */ = {isa = PBXFileReference; lastKnownFileType = file; path = pose_landmarker_lite.task; sourceTree = "<group>"; };
+		B5B6A00000030000000000F3 /* ThirdPartyNotices.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ThirdPartyNotices.txt; sourceTree = "<group>"; };
 		33080C10611C01AA8A0D99BF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3DF328F3734478EC5C8D40F2 /* AnurjaWatchWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AnurjaWatchWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		3FDA091E4779F38EDFC40C1F /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		53B4ED0FC389A6D3F13AA505 /* AnurjaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AnurjaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		68FDC14977304B96BA9BCC27 /* Anurja.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Anurja.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7DF0264428837625BF32CE07 /* Pods-Anurja.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Anurja.release.xcconfig"; path = "Target Support Files/Pods-Anurja/Pods-Anurja.release.xcconfig"; sourceTree = "<group>"; };
+		8EB653252B8E9AD09D099874 /* Pods_Anurja.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Anurja.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2EA17671B40D7FE601FDB3A /* AnurjaWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AnurjaWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A4A54E0000010000D2001EEF /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		A4A54E0000030000D2005CCD /* Labels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Labels.swift; sourceTree = "<group>"; };
+		A4A54E0000050000D2009AAB /* LiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivity.swift; sourceTree = "<group>"; };
+		A4A54E0000070000D200D889 /* PreviewSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSamples.swift; sourceTree = "<group>"; };
+		A4A54E0000090000D2011667 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		A4A54E00000B0000D2015445 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		A4A54E00000D0000D2019223 /* TrainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainView.swift; sourceTree = "<group>"; };
+		A4A54E00000F0000D201D001 /* WorkoutViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutViews.swift; sourceTree = "<group>"; };
+		A4A54E0000110000D2020DDF /* DetectionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetectionViews.swift; sourceTree = "<group>"; };
+		A4A54E0000130000D2024BBD /* NutritionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionView.swift; sourceTree = "<group>"; };
+		A4A54E0000150000D202899B /* TrendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendsView.swift; sourceTree = "<group>"; };
+		A4A54E0000170000D202C779 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
+		A4A54E0000190000D2030557 /* CoachViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachViews.swift; sourceTree = "<group>"; };
+		A4A54E00001B0000D2034335 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+		A4A54E00001D0000D2038113 /* WorkoutActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutActivity.swift; sourceTree = "<group>"; };
+		ABF3E50B0D70EAC8035D5227 /* Pods-Anurja.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Anurja.debug.xcconfig"; path = "Target Support Files/Pods-Anurja/Pods-Anurja.debug.xcconfig"; sourceTree = "<group>"; };
+		B5B6001CD928000019C21CE8 /* HealthKitProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitProvider.swift; sourceTree = "<group>"; };
+		B5B6001CD92B000019C6E833 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
+		B5B6001CD92E000019CBB37E /* LocalNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNotifications.swift; sourceTree = "<group>"; };
+		B5B6001CD9DB00001AE02963 /* LiveWorkout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveWorkout.swift; sourceTree = "<group>"; };
+		B5B6001CDB6500001D55C9DD /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		B5B6001CDB6700001D58FC0F /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
+		B5B6001CDC7500001F08746D /* Hardware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hardware.swift; sourceTree = "<group>"; };
+		B5B6001CDEC4000022B8E524 /* MotionStreamer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionStreamer.swift; sourceTree = "<group>"; };
+		B5B6001CDF2B0000235D7E33 /* CameraDetection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraDetection.swift; sourceTree = "<group>"; };
+		B5B6001CDF2D00002360B065 /* MediaPipePose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPipePose.swift; sourceTree = "<group>"; };
+		B5B6001CDF73000023D08D3B /* DataCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataCollection.swift; sourceTree = "<group>"; };
 		C1F3EA81749B9DC985D6AD5A /* AnurjaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AnurjaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D8740C5E5595601702D88625 /* AnurjaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnurjaWidget.swift; sourceTree = "<group>"; };
 		F9B11CADAD7B6161EEC7A49C /* AnurjaWatchWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnurjaWatchWidget.swift; sourceTree = "<group>"; };
@@ -206,12 +214,21 @@
 			buildActionMask = 2147483647;
 			files = (
 				A4A54E00002D0000D2057003 /* AnurjaKit in Frameworks */,
+				5886A50820D023AE6B154287 /* Pods_Anurja.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0C9B5B60C7440986CB7AFF8B /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				8EB653252B8E9AD09D099874 /* Pods_Anurja.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		1104A553757AC89D9EFCB87C /* AnurjaWatch */ = {
 			isa = PBXGroup;
 			children = (
@@ -233,6 +250,8 @@
 				A48791EF29AB1762D251FD33 /* AnurjaWidget */,
 				F4A5E74F927306AE9B2EC4F9 /* Shared */,
 				C48794B1A67871C31259580E /* Products */,
+				7A4BDC40EAB7F1C3FC7A5624 /* Pods */,
+				0C9B5B60C7440986CB7AFF8B /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -242,6 +261,16 @@
 				F9B11CADAD7B6161EEC7A49C /* AnurjaWatchWidget.swift */,
 			);
 			path = AnurjaWatchWidget;
+			sourceTree = "<group>";
+		};
+		7A4BDC40EAB7F1C3FC7A5624 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				ABF3E50B0D70EAC8035D5227 /* Pods-Anurja.debug.xcconfig */,
+				7DF0264428837625BF32CE07 /* Pods-Anurja.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
 			sourceTree = "<group>";
 		};
 		9CF668D9BAD0E420AB83469E /* AnurjaUITests */ = {
@@ -299,6 +328,8 @@
 				2DB1AD3CA561DBB1B97FB9CA /* AnurjaApp.swift */,
 				09E6153FF0A2D17808B66BAE /* Assets.xcassets */,
 				33080C10611C01AA8A0D99BF /* PrivacyInfo.xcprivacy */,
+				B5B6A00000030000000000F3 /* ThirdPartyNotices.txt */,
+				B5B6A00000010000000000F1 /* pose_landmarker_lite.task */,
 				3FDA091E4779F38EDFC40C1F /* Theme.swift */,
 			);
 			path = Anurja;
@@ -351,8 +382,6 @@
 				5025D9A24D3C1AE1A7FFFC9D /* PBXTargetDependency */,
 			);
 			name = AnurjaUITests;
-			packageProductDependencies = (
-			);
 			productName = AnurjaUITests;
 			productReference = C1F3EA81749B9DC985D6AD5A /* AnurjaUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -403,6 +432,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = DA114B8F4E23844C0A332E78 /* Build configuration list for PBXNativeTarget "Anurja" */;
 			buildPhases = (
+				15EDA54810B435A8D337AAF7 /* [CP] Check Pods Manifest.lock */,
 				A4A54E00002E0000D2058EF2 /* Frameworks */,
 				DBBAAE182D879FDF2BB58AAE /* Sources */,
 				24143B76485AF716C48F228C /* Resources */,
@@ -466,6 +496,7 @@
 			packageReferences = (
 				A4A54E0000220000D2041BBE /* XCLocalSwiftPackageReference "AnurjaKit" */,
 			);
+			productRefGroup = C48794B1A67871C31259580E /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -486,6 +517,8 @@
 				DEF5B03B2C71FB4E8773FB2A /* Assets.xcassets in Resources */,
 				8F96B03EED46B7145A6547EB /* Localizable.xcstrings in Resources */,
 				86FF473EAC0C56D39AC10C04 /* PrivacyInfo.xcprivacy in Resources */,
+				B5B6A00000040000000000F4 /* ThirdPartyNotices.txt in Resources */,
+				B5B6A00000020000000000F2 /* pose_landmarker_lite.task in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -515,6 +548,31 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		15EDA54810B435A8D337AAF7 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Anurja-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		09CA3FD2801E83119AB4FD47 /* Sources */ = {
@@ -732,6 +790,7 @@
 		};
 		2AD5D532E12655BFE64F8B74 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7DF0264428837625BF32CE07 /* Pods-Anurja.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -901,6 +960,7 @@
 		};
 		B1E9C3494273F4BAAAD7C6A7 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = ABF3E50B0D70EAC8035D5227 /* Pods-Anurja.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
