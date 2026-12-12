@@ -25,7 +25,9 @@ struct SyncNamingTests {
 struct FixtureTests {
     static var fixtures: [URL] {
         let folder = Bundle.module.url(forResource: "Fixtures", withExtension: nil)
-        return ((try? FileManager.default.contentsOfDirectory(at: folder ?? URL(filePath: "/"), includingPropertiesForKeys: nil)) ?? [])
+        return
+            ((try? FileManager.default.contentsOfDirectory(
+                at: folder ?? URL(filePath: "/"), includingPropertiesForKeys: nil)) ?? [])
             .filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
@@ -43,7 +45,9 @@ struct FixtureTests {
         session.add(recording.motion)
         let result = session.finish()
         let set = try #require(result)
-        #expect(abs(set.reps - recording.reps) <= 1, "\(url.lastPathComponent): counted \(set.reps), labelled \(recording.reps)")
+        #expect(
+            abs(set.reps - recording.reps) <= 1,
+            "\(url.lastPathComponent): counted \(set.reps), labelled \(recording.reps)")
     }
 }
 
@@ -60,21 +64,30 @@ struct PerformanceTests {
         let now = Date()
         return (0..<1825).map { day in
             let start = now.addingTimeInterval(-Double(day) * 86_400)
-            return Workout(title: "Session", sessionType: .strength, isPlanned: false, mode: .setsRepsLoad, start: start, end: start.addingTimeInterval(3600), rpe: 6)
+            return Workout(
+                title: "Session", sessionType: .strength, isPlanned: false, mode: .setsRepsLoad, start: start,
+                end: start.addingTimeInterval(3600), rpe: 6)
         }
     }
 
     @Test func loadAndReadinessOverFiveYears() {
         let workouts = history
         let now = Date()
-        let samples = (0..<1825 * 4).map { i in VitalSample(kind: .heartRateVariability, value: 60 + Double(i % 7), date: now.addingTimeInterval(-Double(i) * 21_600), sourceID: "watch") }
+        let samples = (0..<1825 * 4).map { index in
+            VitalSample(
+                kind: .heartRateVariability, value: 60 + Double(index % 7),
+                date: now.addingTimeInterval(-Double(index) * 21_600), sourceID: "watch")
+        }
         let seconds = elapsed {
             for _ in 0..<10 {
                 _ = TrainingLoad(workouts: workouts, on: now)
                 _ = TrainingLoad.weeklyTotals(workouts, weeks: 52, endingOn: now)
-                _ = ReadinessEngine.score(ReadinessInputs(sleep: SleepSummary(asleepHours: 7), hrvSamples: samples, restingHeartRateSamples: samples.map {
-                    VitalSample(kind: .restingHeartRate, value: $0.value - 10, date: $0.date, sourceID: "watch")
-                }, workouts: workouts), on: now)
+                _ = ReadinessEngine.score(
+                    ReadinessInputs(
+                        sleep: SleepSummary(asleepHours: 7), hrvSamples: samples,
+                        restingHeartRateSamples: samples.map {
+                            VitalSample(kind: .restingHeartRate, value: $0.value - 10, date: $0.date, sourceID: "watch")
+                        }, workouts: workouts), on: now)
             }
         }
         // Ten refreshes of a five-year history, well under the time of a screen change.
@@ -103,7 +116,9 @@ struct PerformanceTests {
         while frames.count < 1800 {
             let offset = (frames.last?.time ?? 0) + 1.0 / 30
             let base = recording.frames.first?.time ?? 0
-            frames += recording.frames.map { var f = $0; f.time = $0.time - base + offset; return f }
+            frames += recording.frames.map {
+                var shifted = $0; shifted.time = $0.time - base + offset; return shifted
+            }
         }
         frames = Array(frames.prefix(1800))
         var session = DetectionSession(mode: .assisted, exerciseID: recording.exerciseID, classifier: nil)

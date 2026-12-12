@@ -1,0 +1,5 @@
+# CocoaPods downloads (restore with `pod install` in this folder)
+Pods/
+# SwiftPM build folders
+.build/
+xcuserdata/

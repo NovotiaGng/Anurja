@@ -3,87 +3,22 @@ import CloudKit
 import Foundation
 import Observation
 
-/// Every backend the screens use, held only as protocols (Phase 3 boundaries).
-@MainActor
-struct Services {
-    var workouts: any WorkoutRepository
-    var profiles: any ProfileStore
-    var nutrition: any NutritionRepository
-    var health: any HealthDataProvider
-    var readiness: any ReadinessProvider
-    var sync: any SyncService
-    var squad: any SquadService
-    var detection: any ExerciseDetectionService
-    var home: any HomeEnvironmentService
-    var tags: any EquipmentTagService
-    var devices: any DeviceConnectionService
-    var notifications: any NotificationScheduling
-    var liveActivity: any WorkoutLiveActivity
-    var companion: any CompanionLink
-    var glance: any GlanceStore
-    /// True when the on-device store could not be opened: data then lives
-    /// only until the app closes, and the app says so.
-    var storageUnavailable = false
-
-    /// What ships until Phase 5: in-memory stores and services that report
-    /// "not available" rather than inventing data.
-    static func standIns() -> Services {
-        Services(workouts: InMemoryWorkoutRepository(), profiles: InMemoryProfileStore(), nutrition: InMemoryNutritionRepository(),
-                 health: UnavailableHealthData(), readiness: UnavailableReadiness(), sync: LocalOnlySync(), squad: EmptySquad(),
-                 detection: UnavailableExerciseDetection(), home: UnavailableHome(), tags: UnavailableTags(), devices: NoDeviceConnections(),
-                 notifications: UnavailableNotifications(), liveActivity: ActivityKitWorkoutActivity(), companion: UnconnectedCompanionLink(),
-                 glance: AppGroupGlanceStore())
-    }
-}
-
-extension Services {
-    /// The real services. UI tests pass `-AnurjaInMemoryStore` (debug
-    /// builds only) so every run starts from a fresh install.
-    static func live() -> Services {
-        var inMemory = false
-        #if DEBUG
-        inMemory = ProcessInfo.processInfo.arguments.contains("-AnurjaInMemoryStore")
-        #endif
-        var services = standIns()
-        if let store = try? SwiftDataStore(inMemory: inMemory) {
-            services.workouts = store
-            services.profiles = store
-            services.nutrition = store
-            if !inMemory {
-                services.sync = CloudKitSync(store: store)
-                services.squad = CloudKitSquad()
-            }
-        } else {
-            services.storageUnavailable = true
-        }
-        let health = HealthKitProvider()
-        services.health = health
-        services.home = HomeKitEnvironment()
-        services.tags = EquipmentTags()
-        services.devices = DeviceConnections(health: health)
-        let profiles = services.profiles
-        services.notifications = LocalNotifications { profiles.load()?.quietHours ?? QuietHours() }
-        services.readiness = EngineReadinessProvider(health: health, workouts: services.workouts, nutrition: services.nutrition, profiles: profiles,
-                                                     home: services.home) { (AppSettings.sleepRoomID, AppSettings.heatLimits) }
-        services.companion = PhoneWatchLink()
-        services.detection = CameraDetection(estimator: makePoseEstimator(), classifier: CoreMLExerciseClassifier(), companion: services.companion)
-        return services
-    }
-}
-
 /// Settings kept in UserDefaults, shared by screens (@AppStorage) and services.
 enum AppSettings {
     static let sleepRoomKey = "home.sleepRoomID"
     static let maxTemperatureKey = "gym.maxTemperature"
     static let maxHumidityKey = "gym.maxHumidity"
 
-    static var sleepRoomID: String? { UserDefaults.standard.string(forKey: sleepRoomKey).flatMap { $0.isEmpty ? nil : $0 } }
+    static var sleepRoomID: String? {
+        UserDefaults.standard.string(forKey: sleepRoomKey).flatMap { $0.isEmpty ? nil : $0 }
+    }
 
     static var heatLimits: HeatAlertLimits {
         let defaults = UserDefaults.standard
         let base = HeatAlertLimits()
-        return HeatAlertLimits(maxTemperatureCelsius: defaults.object(forKey: maxTemperatureKey) as? Double ?? base.maxTemperatureCelsius,
-                               maxHumidityPercent: defaults.object(forKey: maxHumidityKey) as? Double ?? base.maxHumidityPercent)
+        return HeatAlertLimits(
+            maxTemperatureCelsius: defaults.object(forKey: maxTemperatureKey) as? Double ?? base.maxTemperatureCelsius,
+            maxHumidityPercent: defaults.object(forKey: maxHumidityKey) as? Double ?? base.maxHumidityPercent)
     }
 }
 
@@ -171,13 +106,18 @@ final class AppModel {
                 .map { $0.value.map(\.value).reduce(0, +) / Double($0.value.count) }
         }
         let target = targets?.waterMillilitres ?? 0
-        let adherence: Double? = target > 0 ? (0..<7).compactMap { offset -> Double? in
-            guard let day = calendar.date(byAdding: .day, value: -offset, to: now) else { return nil }
-            return min(1, Double(waterMillilitres(on: day, calendar: calendar)) / Double(target))
-        }.reduce(0, +) / 7 : nil
-        return AthleteSummary(id: services.sync.accountName ?? "me", name: profile?.name ?? "", sportID: profile?.primarySportID, readiness: readiness,
-                              weeklyLoad: TrainingLoad.weeklyTotals(workouts, weeks: 6, endingOn: now), sleepHours: await daily(.sleep),
-                              hrv: await daily(.heartRateVariability), nutritionAdherence: adherence, recentWorkouts: Array(workouts.prefix(10)))
+        let adherence: Double? =
+            target > 0
+            ? (0..<7).compactMap { offset -> Double? in
+                guard let day = calendar.date(byAdding: .day, value: -offset, to: now) else { return nil }
+                return min(1, Double(waterMillilitres(on: day, calendar: calendar)) / Double(target))
+            }.reduce(0, +) / 7 : nil
+        return AthleteSummary(
+            id: services.sync.accountName ?? "me", name: profile?.name ?? "", sportID: profile?.primarySportID,
+            readiness: readiness,
+            weeklyLoad: TrainingLoad.weeklyTotals(workouts, weeks: 6, endingOn: now), sleepHours: await daily(.sleep),
+            hrv: await daily(.heartRateVariability), nutritionAdherence: adherence,
+            recentWorkouts: Array(workouts.prefix(10)))
     }
 
     /// The coach opened an athlete's invitation.
@@ -208,28 +148,6 @@ final class AppModel {
         save(profile)
     }
 
-    // MARK: Plan
-
-    var program: ProgramTemplate? { profile?.program }
-
-    func todaySession(on date: Date = Date()) -> ProgramSession? {
-        program?.session(on: date)
-    }
-
-    func nextSession(after date: Date = Date(), calendar: Calendar = .current) -> (date: Date, session: ProgramSession)? {
-        guard let program else { return nil }
-        for offset in 0..<8 {
-            guard let day = calendar.date(byAdding: .day, value: offset, to: date), let session = program.session(on: day, calendar: calendar) else { continue }
-            if offset == 0, workouts.contains(where: { calendar.isDate($0.start, inSameDayAs: date) && $0.title == session.name }) { continue }
-            return (calendar.startOfDay(for: day), session)
-        }
-        return nil
-    }
-
-    func weeklyGoals(now: Date = Date()) -> WeeklyGoals {
-        WeeklyGoals(workouts: workouts, weekContaining: now)
-    }
-
     // MARK: Workouts
 
     func start(_ plan: WorkoutPlan) {
@@ -243,7 +161,8 @@ final class AppModel {
         guard let recorder else { return }
         let detail: String
         if let item = recorder.currentPrescription, let exercise = item.exercise {
-            detail = String(localized: "\(exercise.name): set \(recorder.setsDone(for: item.exerciseID) + 1) of \(item.sets)")
+            detail = String(
+                localized: "\(exercise.name): set \(recorder.setsDone(for: item.exerciseID) + 1) of \(item.sets)")
         } else {
             detail = recorder.plan.mode.name
         }
@@ -258,7 +177,10 @@ final class AppModel {
         if let vitals = pendingVitals, workout.overlaps(vitals) { workout.apply(vitals, age: profile?.age()) }
         // A chest strap outranks the watch for heart rate during a session (spec 9.3).
         if !strapHeartRate.isEmpty {
-            workout.apply(SessionVitals(start: workout.start, end: workout.end, heartRate: strapHeartRate, activeEnergyKilocalories: nil), age: profile?.age())
+            workout.apply(
+                SessionVitals(
+                    start: workout.start, end: workout.end, heartRate: strapHeartRate, activeEnergyKilocalories: nil),
+                age: profile?.age())
         }
         pendingVitals = nil
         strapHeartRate = []
@@ -270,7 +192,8 @@ final class AppModel {
         self.recorder = nil
         workouts = services.workouts.workouts()
         publishGlance()
-        finished = FinishedWorkout(workout: workout, newBests: PersonalBests.new(in: workout, history: workouts), comparison: comparison)
+        finished = FinishedWorkout(
+            workout: workout, newBests: PersonalBests.new(in: workout, history: workouts), comparison: comparison)
     }
 
     /// The watch sends its heart rate and energy when its session ends,
@@ -301,23 +224,7 @@ final class AppModel {
         workouts = services.workouts.workouts()
     }
 
-    func lastSet(of exerciseID: String) -> LoggedSet? {
-        WorkoutRecorder.lastSet(of: exerciseID, in: workouts)
-    }
-
-    var personalBests: [PersonalBest] { PersonalBests.compute(workouts) }
-
     // MARK: Nutrition and hydration
-
-    var targets: NutritionTargets? { profile.map(NutritionTargets.init(profile:)) }
-
-    func meals(on date: Date, calendar: Calendar = .current) -> [MealEntry] {
-        meals.filter { calendar.isDate($0.date, inSameDayAs: date) }
-    }
-
-    func waterMillilitres(on date: Date, calendar: Calendar = .current) -> Int {
-        water.filter { calendar.isDate($0.date, inSameDayAs: date) }.reduce(0) { $0 + $1.millilitres }
-    }
 
     func logWater(_ millilitres: Int, at date: Date = Date()) {
         let entry = WaterEntry(date: date, millilitres: millilitres)
@@ -367,25 +274,6 @@ final class AppModel {
 
     // MARK: Privacy
 
-    func exportCSV() -> String { WorkoutExport.csv(workouts) }
-
-    /// Everything Anurja holds about the person, as JSON (spec 13, DPDP
-    /// right of access).
-    func exportJSON() -> Data {
-        struct Export: Encodable {
-            let exported: Date
-            let profile: UserProfile?
-            let workouts: [Workout]
-            let meals: [MealEntry]
-            let savedMeals: [MealEntry]
-            let water: [WaterEntry]
-        }
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        encoder.dateEncodingStrategy = .iso8601
-        return (try? encoder.encode(Export(exported: Date(), profile: profile, workouts: workouts, meals: meals, savedMeals: savedMeals, water: water))) ?? Data()
-    }
-
     /// Deletes everything Anurja stores on this device (spec 13).
     func deleteAllData() {
         services.workouts.deleteAllWorkouts()
@@ -405,8 +293,10 @@ final class AppModel {
 
     func publishGlance(now: Date = Date()) {
         let next = nextSession(after: now)
-        let snapshot = GlanceSnapshot(readinessScore: readiness?.score, readinessBand: readiness?.band, nextSessionName: next?.session.name, nextSessionDate: next?.date,
-                                      waterMillilitres: waterMillilitres(on: now), waterTarget: targets?.waterMillilitres ?? 0)
+        let snapshot = GlanceSnapshot(
+            readinessScore: readiness?.score, readinessBand: readiness?.band, nextSessionName: next?.session.name,
+            nextSessionDate: next?.date,
+            waterMillilitres: waterMillilitres(on: now), waterTarget: targets?.waterMillilitres ?? 0)
         services.glance.save(snapshot)
         services.companion.send(snapshot, todaySession: todaySession(on: now))
         reloadWidgets()

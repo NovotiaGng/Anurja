@@ -21,8 +21,10 @@ final class MotionStreamer {
         let bootTime = Date().timeIntervalSince1970 - ProcessInfo.processInfo.systemUptime
         manager.startDeviceMotionUpdates(to: .main) { [weak self] motion, _ in
             guard let motion else { return }
-            let a = motion.userAcceleration, r = motion.rotationRate
-            let sample = MotionSample(time: bootTime + motion.timestamp, acceleration: Point3(x: a.x, y: a.y, z: a.z), rotation: Point3(x: r.x, y: r.y, z: r.z))
+            let accel = motion.userAcceleration, rate = motion.rotationRate
+            let sample = MotionSample(
+                time: bootTime + motion.timestamp, acceleration: Point3(x: accel.x, y: accel.y, z: accel.z),
+                rotation: Point3(x: rate.x, y: rate.y, z: rate.z))
             MainActor.assumeIsolated { self?.add(sample) }
         }
     }

@@ -5,6 +5,8 @@ import Foundation
 // wins when two measure the same thing, and keep the losers as references.
 
 public enum WearableNormalizer {
+    // A flat, exhaustive lookup, so the compiler checks every kind is covered.
+    // swiftlint:disable cyclomatic_complexity
     /// Readings outside these ranges are kept but flagged low quality.
     public static func plausibleRange(_ kind: VitalKind) -> ClosedRange<Double> {
         switch kind {
@@ -24,6 +26,7 @@ public enum WearableNormalizer {
         case .activeEnergy: 0...10_000
         }
     }
+    // swiftlint:enable cyclomatic_complexity
 
     public static func flagQuality(_ samples: [VitalSample]) -> [VitalSample] {
         samples.map { sample in
@@ -74,7 +77,9 @@ public enum WearableNormalizer {
     /// Keeps, for each kind and time bucket, only the best source's samples.
     /// Samples from a source with that data type switched off are dropped
     /// entirely (spec 9.4).
-    public static func merge(_ samples: [VitalSample], sources: [DataSource], sessions: [DateInterval] = [], calendar: Calendar = .current) -> Merged {
+    public static func merge(
+        _ samples: [VitalSample], sources: [DataSource], sessions: [DateInterval] = [], calendar: Calendar = .current
+    ) -> Merged {
         let flagged = flagQuality(samples).filter { sample in
             sources.first { $0.id == sample.sourceID }?.types[sample.kind]?.isEnabled != false
         }
@@ -83,7 +88,9 @@ public enum WearableNormalizer {
         var merged = Merged(kept: [], references: [])
         for (key, group) in groups {
             let inSession = sessions.contains { $0.contains(key.bucket) }
-            let best = group.map { rank(sourceID: $0.sourceID, kind: key.kind, sources: sources, duringSession: inSession) }.min() ?? 0
+            let best =
+                group.map { rank(sourceID: $0.sourceID, kind: key.kind, sources: sources, duringSession: inSession) }
+                .min() ?? 0
             for sample in group {
                 if rank(sourceID: sample.sourceID, kind: key.kind, sources: sources, duringSession: inSession) == best {
                     merged.kept.append(sample)
@@ -100,10 +107,15 @@ public enum WearableNormalizer {
     /// Two workouts that overlap for more than half of the shorter one are
     /// the same session. The one Anurja recorded wins; between imports, the
     /// higher-priority source wins, then the one with more detail.
-    public static func dedupe(_ workouts: [Workout], sources: [DataSource]) -> (kept: [Workout], references: [Workout]) {
+    public static func dedupe(
+        _ workouts: [Workout], sources: [DataSource]
+    ) -> (kept: [Workout], references: [Workout]) {
         func score(_ workout: Workout) -> (Int, Int) {
-            let source = workout.sourceID.map { rank(sourceID: $0, kind: .heartRate, sources: sources, duringSession: false) } ?? -1
-            let detail = workout.sets.count + workout.splits.count + workout.attempts.count + (workout.rpe == nil ? 0 : 1)
+            let source =
+                workout.sourceID.map { rank(sourceID: $0, kind: .heartRate, sources: sources, duringSession: false) }
+                ?? -1
+            let detail =
+                workout.sets.count + workout.splits.count + workout.attempts.count + (workout.rpe == nil ? 0 : 1)
             return (source, -detail)
         }
         var kept: [Workout] = []
@@ -118,9 +130,9 @@ public enum WearableNormalizer {
         return (kept.sorted { $0.start > $1.start }, references)
     }
 
-    static func overlapsMostly(_ a: Workout, _ b: Workout) -> Bool {
-        let overlap = min(a.end, b.end).timeIntervalSince(max(a.start, b.start))
-        let shorter = min(a.duration, b.duration)
+    static func overlapsMostly(_ first: Workout, _ second: Workout) -> Bool {
+        let overlap = min(first.end, second.end).timeIntervalSince(max(first.start, second.start))
+        let shorter = min(first.duration, second.duration)
         return shorter > 0 && overlap > shorter / 2
     }
 }

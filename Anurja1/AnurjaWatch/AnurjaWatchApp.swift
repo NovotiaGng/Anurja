@@ -16,7 +16,10 @@ final class WatchModel {
     private let store: any GlanceStore
     private var motion: MotionStreamer?
 
-    init(link: (any WatchCompanionLink)? = nil, health: any HealthDataProvider = HealthKitProvider(), store: any GlanceStore = AppGroupGlanceStore()) {
+    init(
+        link: (any WatchCompanionLink)? = nil, health: any HealthDataProvider = HealthKitProvider(),
+        store: any GlanceStore = AppGroupGlanceStore()
+    ) {
         let link = link ?? WatchPhoneLink()
         self.link = link
         self.health = health
@@ -28,9 +31,9 @@ final class WatchModel {
             self?.store.save(snapshot)
             WidgetCenter.shared.reloadAllTimelines()
         }
-        link.onMotionStreamRequest = { [weak self] on in
+        link.onMotionStreamRequest = { [weak self] streaming in
             guard let self else { return }
-            if on {
+            if streaming {
                 let streamer = self.motion ?? MotionStreamer { [weak self] samples in self?.link.send(samples) }
                 self.motion = streamer
                 streamer.start()
@@ -122,22 +125,30 @@ struct WatchWorkoutView: View {
                         Spacer()
                         Label(liveHeartRate.map { "\(Int($0))" } ?? "--", systemImage: "heart.fill")
                             .foregroundStyle(.red)
-                            .accessibilityLabel(Text(liveHeartRate.map { String(localized: "Heart rate \(Int($0))") } ?? String(localized: "Heart rate not available")))
+                            .accessibilityLabel(
+                                Text(
+                                    liveHeartRate.map { String(localized: "Heart rate \(Int($0))") }
+                                        ?? String(localized: "Heart rate not available")))
                     }
                     if let item = current {
                         Text(item.exercise?.name ?? item.exerciseID).font(.headline).multilineTextAlignment(.center)
                         Text("Set \((logged[item.exerciseID] ?? 0) + 1) of \(item.sets)").font(.caption)
                     }
                     if current == nil {
-                        Text("Start a session on your iPhone to log sets from your watch.").font(.footnote).multilineTextAlignment(.center)
+                        Text("Start a session on your iPhone to log sets from your watch.").font(.footnote)
+                            .multilineTextAlignment(.center)
                     } else if let restEnds, restEnds > context.date {
-                        Text(timerInterval: context.date...restEnds, countsDown: true).font(.title2.monospacedDigit()).foregroundStyle(.green)
+                        Text(timerInterval: context.date...restEnds, countsDown: true).font(.title2.monospacedDigit())
+                            .foregroundStyle(.green)
                         Button("Skip rest") { self.restEnds = nil }
                     } else {
                         Text("\(Int(reps))")
                             .font(.system(size: 44, weight: .bold, design: .rounded))
                             .focusable()
-                            .digitalCrownRotation($reps, from: 0, through: 100, by: 1, sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
+                            .digitalCrownRotation(
+                                $reps, from: 0, through: 100, by: 1, sensitivity: .medium, isContinuous: false,
+                                isHapticFeedbackEnabled: true
+                            )
                             .accessibilityLabel(Text("\(Int(reps)) reps. Turn the Digital Crown to change."))
                         Button("Log set") { logSet() }
                             .buttonStyle(.borderedProminent)
@@ -173,7 +184,9 @@ struct WatchWorkoutView: View {
         model.log(LoggedSet(exerciseID: item.exerciseID, reps: Int(reps), source: .manual))
         logged[item.exerciseID, default: 0] += 1
         if item.restSeconds > 0 { restEnds = Date().addingTimeInterval(TimeInterval(item.restSeconds)) }
-        if (logged[item.exerciseID] ?? 0) >= item.sets, let count = session?.items.count, index < count - 1 { index += 1 }
+        if (logged[item.exerciseID] ?? 0) >= item.sets, let count = session?.items.count, index < count - 1 {
+            index += 1
+        }
     }
 
     static func elapsed(from start: Date, to now: Date) -> String {

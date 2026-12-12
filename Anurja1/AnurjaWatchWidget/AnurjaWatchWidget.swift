@@ -19,7 +19,10 @@ struct WatchGlanceProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WatchGlanceEntry>) -> Void) {
-        completion(Timeline(entries: [WatchGlanceEntry(date: Date(), snapshot: store.load())], policy: .after(Date().addingTimeInterval(30 * 60))))
+        completion(
+            Timeline(
+                entries: [WatchGlanceEntry(date: Date(), snapshot: store.load())],
+                policy: .after(Date().addingTimeInterval(30 * 60))))
     }
 }
 
@@ -44,19 +47,31 @@ struct WatchComplicationView: View {
             switch family {
             case .accessoryCircular:
                 if let score = entry.snapshot?.readinessScore {
-                    Gauge(value: Double(score), in: 0...100) { Text("Ready") } currentValueLabel: { Text("\(score)") }
-                        .gaugeStyle(.accessoryCircular)
+                    Gauge(value: Double(score), in: 0...100) {
+                        Text("Ready")
+                    } currentValueLabel: {
+                        Text("\(score)")
+                    }
+                    .gaugeStyle(.accessoryCircular)
                 } else {
                     Image(systemName: "figure.run").accessibilityLabel(Text("Anurja"))
                 }
             case .accessoryInline:
-                Text(entry.snapshot?.readinessScore.map { String(localized: "Readiness \($0)") } ?? String(localized: "Anurja"))
+                Text(
+                    entry.snapshot?.readinessScore.map { String(localized: "Readiness \($0)") }
+                        ?? String(localized: "Anurja"))
             default:
                 VStack(alignment: .leading) {
-                    Text(entry.snapshot?.readinessScore.map { String(localized: "Readiness \($0)") } ?? String(localized: "Readiness not set"))
-                        .font(.headline)
-                    Text(entry.snapshot?.nextSessionName.map { String(localized: "Next: \($0)") } ?? String(localized: "No session planned"))
-                        .font(.caption)
+                    Text(
+                        entry.snapshot?.readinessScore.map { String(localized: "Readiness \($0)") }
+                            ?? String(localized: "Readiness not set")
+                    )
+                    .font(.headline)
+                    Text(
+                        entry.snapshot?.nextSessionName.map { String(localized: "Next: \($0)") }
+                            ?? String(localized: "No session planned")
+                    )
+                    .font(.caption)
                 }
             }
         }

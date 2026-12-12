@@ -12,17 +12,25 @@ private let calendar: Calendar = {
 private let today = calendar.date(from: DateComponents(year: 2026, month: 3, day: 2, hour: 8))!
 
 private func day(_ offset: Int, hour: Int = 7) -> Date {
-    calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: today))!.addingTimeInterval(Double(hour) * 3600)
+    calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: today))!.addingTimeInterval(
+        Double(hour) * 3600)
 }
 
 /// One sample a day for `days` days before today, alternating around `mean`.
-private func history(_ kind: VitalKind, mean: Double, spread: Double, days: Int = 28, source: String = "watch") -> [VitalSample] {
-    (1...days).map { VitalSample(kind: kind, value: mean + ($0.isMultiple(of: 2) ? spread : -spread), date: day(-$0), sourceID: source) }
+private func history(
+    _ kind: VitalKind, mean: Double, spread: Double, days: Int = 28, source: String = "watch"
+) -> [VitalSample] {
+    (1...days).map {
+        VitalSample(
+            kind: kind, value: mean + ($0.isMultiple(of: 2) ? spread : -spread), date: day(-$0), sourceID: source)
+    }
 }
 
 private func session(daysAgo: Int, minutes: Double, rpe: Int) -> Workout {
     let start = day(-daysAgo, hour: 18)
-    return Workout(title: "Session", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: start, end: start.addingTimeInterval(minutes * 60), rpe: rpe)
+    return Workout(
+        title: "Session", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: start,
+        end: start.addingTimeInterval(minutes * 60), rpe: rpe)
 }
 
 @Suite("Training load")
@@ -47,7 +55,10 @@ struct TrainingLoadTests {
 
     @Test func shortHistoryIsProvisionalAndNoRPEIsIgnored() {
         var workouts = (0..<10).map { session(daysAgo: $0, minutes: 30, rpe: 6) }
-        workouts.append(Workout(title: "No effort", sessionType: .strength, isPlanned: false, mode: .setsRepsLoad, start: day(-20), end: day(-20).addingTimeInterval(3600)))
+        workouts.append(
+            Workout(
+                title: "No effort", sessionType: .strength, isPlanned: false, mode: .setsRepsLoad, start: day(-20),
+                end: day(-20).addingTimeInterval(3600)))
         let load = TrainingLoad(workouts: workouts, on: today, calendar: calendar)
         #expect(load.daysOfHistory == 10)
         #expect(load.isProvisional)
@@ -72,7 +83,9 @@ struct BaselineTests {
     @Test func otherDevicesAndLowQualityAreLeftOut() {
         var samples = history(.heartRateVariability, mean: 60, spread: 4)
         samples += history(.heartRateVariability, mean: 120, spread: 4, source: "old-strap")
-        samples.append(VitalSample(kind: .heartRateVariability, value: 400, date: day(-3, hour: 9), sourceID: "watch", isLowQuality: true))
+        samples.append(
+            VitalSample(
+                kind: .heartRateVariability, value: 400, date: day(-3, hour: 9), sourceID: "watch", isLowQuality: true))
         #expect(Baseline(samples: samples, sourceID: "watch", before: today, calendar: calendar)?.mean == 60)
     }
 
@@ -92,11 +105,18 @@ struct BaselineTests {
 
 @Suite("Readiness")
 struct ReadinessTests {
-    private func inputs(hrvToday: Double = 60, rhrToday: Double = 50, sleep: Double = 7.5, workouts: [Workout] = []) -> ReadinessInputs {
-        ReadinessInputs(sleep: SleepSummary(asleepHours: sleep),
-                        hrvSamples: history(.heartRateVariability, mean: 60, spread: 4) + [VitalSample(kind: .heartRateVariability, value: hrvToday, date: day(0), sourceID: "watch")],
-                        restingHeartRateSamples: history(.restingHeartRate, mean: 50, spread: 2) + [VitalSample(kind: .restingHeartRate, value: rhrToday, date: day(0), sourceID: "watch")],
-                        workouts: workouts)
+    private func inputs(
+        hrvToday: Double = 60, rhrToday: Double = 50, sleep: Double = 7.5, workouts: [Workout] = []
+    ) -> ReadinessInputs {
+        ReadinessInputs(
+            sleep: SleepSummary(asleepHours: sleep),
+            hrvSamples: history(.heartRateVariability, mean: 60, spread: 4) + [
+                VitalSample(kind: .heartRateVariability, value: hrvToday, date: day(0), sourceID: "watch")
+            ],
+            restingHeartRateSamples: history(.restingHeartRate, mean: 50, spread: 2) + [
+                VitalSample(kind: .restingHeartRate, value: rhrToday, date: day(0), sourceID: "watch")
+            ],
+            workouts: workouts)
     }
 
     @Test func aNormalDayIsGreen() {
@@ -107,7 +127,8 @@ struct ReadinessTests {
     }
 
     @Test func poorRecoveryLowersTheScoreAndSaysWhy() throws {
-        let snapshot = try #require(ReadinessEngine.score(inputs(hrvToday: 45, rhrToday: 58, sleep: 5), on: today, calendar: calendar))
+        let snapshot = try #require(
+            ReadinessEngine.score(inputs(hrvToday: 45, rhrToday: 58, sleep: 5), on: today, calendar: calendar))
         #expect(snapshot.score < 45)
         #expect(snapshot.band == .red)
         #expect(snapshot.drivers.allSatisfy { $0.impact < 0 })
@@ -171,14 +192,20 @@ struct NormalizationTests {
     private let sources = [
         DataSource(id: "watch", name: "Watch", route: .healthKit, isPrimary: true, lastSync: nil, types: [:]),
         DataSource(id: "strap", name: "Strap", route: .bluetoothHeartRate, isPrimary: false, lastSync: nil, types: [:]),
-        DataSource(id: "ring", name: "Ring", route: .vendorCloud, isPrimary: false, lastSync: nil, types: [.sleep: DataTypeSetting(isEnabled: false)])
+        DataSource(
+            id: "ring", name: "Ring", route: .vendorCloud, isPrimary: false, lastSync: nil,
+            types: [.sleep: DataTypeSetting(isEnabled: false)])
     ]
 
     @Test func strapWinsHeartRateDuringASession() {
-        let at = day(0, hour: 18)
-        let samples = [VitalSample(kind: .heartRate, value: 150, date: at, sourceID: "watch"),
-                       VitalSample(kind: .heartRate, value: 152, date: at.addingTimeInterval(1), sourceID: "strap")]
-        let inSession = WearableNormalizer.merge(samples, sources: sources, sessions: [DateInterval(start: at.addingTimeInterval(-60), duration: 3600)], calendar: calendar)
+        let evening = day(0, hour: 18)
+        let samples = [
+            VitalSample(kind: .heartRate, value: 150, date: evening, sourceID: "watch"),
+            VitalSample(kind: .heartRate, value: 152, date: evening.addingTimeInterval(1), sourceID: "strap")
+        ]
+        let inSession = WearableNormalizer.merge(
+            samples, sources: sources, sessions: [DateInterval(start: evening.addingTimeInterval(-60), duration: 3600)],
+            calendar: calendar)
         #expect(inSession.kept.map(\.sourceID) == ["strap"])
         #expect(inSession.references.map(\.sourceID) == ["watch"])
         let outside = WearableNormalizer.merge(samples, sources: sources, calendar: calendar)
@@ -186,17 +213,21 @@ struct NormalizationTests {
     }
 
     @Test func primaryDeviceWinsOvernightAndSwitchedOffTypesAreDropped() {
-        let samples = [VitalSample(kind: .heartRateVariability, value: 55, date: day(0, hour: 3), sourceID: "watch"),
-                       VitalSample(kind: .heartRateVariability, value: 80, date: day(0, hour: 4), sourceID: "ring"),
-                       VitalSample(kind: .sleep, value: 7, date: day(0, hour: 6), sourceID: "ring")]
+        let samples = [
+            VitalSample(kind: .heartRateVariability, value: 55, date: day(0, hour: 3), sourceID: "watch"),
+            VitalSample(kind: .heartRateVariability, value: 80, date: day(0, hour: 4), sourceID: "ring"),
+            VitalSample(kind: .sleep, value: 7, date: day(0, hour: 6), sourceID: "ring")
+        ]
         let merged = WearableNormalizer.merge(samples, sources: sources, calendar: calendar)
         #expect(merged.kept.map(\.value) == [55])
         #expect(merged.references.map(\.value) == [80])
     }
 
     @Test func implausibleReadingsAreFlagged() {
-        let flagged = WearableNormalizer.flagQuality([VitalSample(kind: .heartRate, value: 300, date: today, sourceID: "watch"),
-                                                      VitalSample(kind: .heartRate, value: 70, date: today, sourceID: "watch")])
+        let flagged = WearableNormalizer.flagQuality([
+            VitalSample(kind: .heartRate, value: 300, date: today, sourceID: "watch"),
+            VitalSample(kind: .heartRate, value: 70, date: today, sourceID: "watch")
+        ])
         #expect(flagged.map(\.isLowQuality) == [true, false])
     }
 
@@ -234,14 +265,21 @@ private struct FixedHealth: HealthDataProvider {
 @MainActor
 struct ReadinessProviderTests {
     @Test func gathersInputsFromTheServices() async throws {
-        let health = FixedHealth(samplesByKind: [
-            .heartRateVariability: history(.heartRateVariability, mean: 60, spread: 4) + [VitalSample(kind: .heartRateVariability, value: 60, date: day(0), sourceID: "watch")],
-            .restingHeartRate: history(.restingHeartRate, mean: 50, spread: 2) + [VitalSample(kind: .restingHeartRate, value: 50, date: day(0), sourceID: "watch")]
-        ], sleep: SleepSummary(asleepHours: 7.5))
+        let health = FixedHealth(
+            samplesByKind: [
+                .heartRateVariability: history(.heartRateVariability, mean: 60, spread: 4) + [
+                    VitalSample(kind: .heartRateVariability, value: 60, date: day(0), sourceID: "watch")
+                ],
+                .restingHeartRate: history(.restingHeartRate, mean: 50, spread: 2) + [
+                    VitalSample(kind: .restingHeartRate, value: 50, date: day(0), sourceID: "watch")
+                ]
+            ], sleep: SleepSummary(asleepHours: 7.5))
         let nutrition = InMemoryNutritionRepository(water: [WaterEntry(date: day(-1, hour: 12), millilitres: 1000)])
         let profiles = InMemoryProfileStore(UserProfile(weightKg: 50))
-        let provider = EngineReadinessProvider(health: health, workouts: InMemoryWorkoutRepository(), nutrition: nutrition, profiles: profiles,
-                                               home: UnavailableHome(), calendar: calendar) { (nil, HeatAlertLimits()) }
+        let provider = EngineReadinessProvider(
+            health: health, workouts: InMemoryWorkoutRepository(), nutrition: nutrition, profiles: profiles,
+            home: UnavailableHome(), calendar: calendar
+        ) { (nil, HeatAlertLimits()) }
         let inputs = await provider.inputs(on: today)
         #expect(inputs.waterAdherence == 0.5)
         let snapshot = try #require(await provider.readiness(on: today))

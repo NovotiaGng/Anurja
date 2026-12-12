@@ -60,7 +60,10 @@ public struct LoggedSet: Codable, Hashable, Identifiable, Sendable {
     /// 0...1 for detected sets; nil for manual entries.
     public var confidence: Double?
 
-    public init(id: UUID = UUID(), exerciseID: String, reps: Int, loadKg: Double? = nil, rpe: Int? = nil, seconds: Int? = nil, source: RecordingSource = .manual, confidence: Double? = nil) {
+    public init(
+        id: UUID = UUID(), exerciseID: String, reps: Int, loadKg: Double? = nil, rpe: Int? = nil, seconds: Int? = nil,
+        source: RecordingSource = .manual, confidence: Double? = nil
+    ) {
         self.id = id
         self.exerciseID = exerciseID
         self.reps = reps
@@ -181,9 +184,17 @@ public struct Workout: Codable, Hashable, Identifiable, Sendable {
     public var coachComments: [String]
     /// The data source an imported workout came from; nil when Anurja
     /// recorded it (spec 9.3 de-duplication).
-    public var sourceID: String? = nil
+    public var sourceID: String?
 
-    public init(id: UUID = UUID(), title: String, sportID: String? = nil, trainingType: TrainingType? = nil, event: String? = nil, sessionType: SessionType, isPlanned: Bool, mode: LoggingMode, start: Date, end: Date, timeZoneID: String = TimeZone.current.identifier, rpe: Int? = nil, note: String = "", sets: [LoggedSet] = [], attempts: [Attempt] = [], splits: [Split] = [], poolLengthMetres: Double? = nil, stroke: SwimStroke? = nil, match: MatchRecord? = nil, distanceMetres: Double? = nil, averageHeartRate: Int? = nil, heartRateZoneSeconds: [Int] = [], activeEnergyKilocalories: Double? = nil, equipmentIDs: [String] = [], roomTemperatureCelsius: Double? = nil, roomHumidityPercent: Double? = nil, coachComments: [String] = []) {
+    public init(
+        id: UUID = UUID(), title: String, sportID: String? = nil, trainingType: TrainingType? = nil,
+        event: String? = nil, sessionType: SessionType, isPlanned: Bool, mode: LoggingMode, start: Date, end: Date,
+        timeZoneID: String = TimeZone.current.identifier, rpe: Int? = nil, note: String = "", sets: [LoggedSet] = [],
+        attempts: [Attempt] = [], splits: [Split] = [], poolLengthMetres: Double? = nil, stroke: SwimStroke? = nil,
+        match: MatchRecord? = nil, distanceMetres: Double? = nil, averageHeartRate: Int? = nil,
+        heartRateZoneSeconds: [Int] = [], activeEnergyKilocalories: Double? = nil, equipmentIDs: [String] = [],
+        roomTemperatureCelsius: Double? = nil, roomHumidityPercent: Double? = nil, coachComments: [String] = []
+    ) {
         self.id = id
         self.title = title
         self.sportID = sportID
@@ -263,12 +274,18 @@ public enum PersonalBests {
         for workout in workouts {
             for set in workout.sets {
                 if let value = set.estimatedOneRepMax {
-                    consider(PersonalBest(kind: .estimatedOneRepMax(exerciseID: set.exerciseID), value: value, date: workout.start, workoutID: workout.id))
+                    consider(
+                        PersonalBest(
+                            kind: .estimatedOneRepMax(exerciseID: set.exerciseID), value: value, date: workout.start,
+                            workoutID: workout.id))
                 }
             }
             if let event = workout.event ?? workout.sportID {
                 for attempt in workout.attempts where !attempt.isFoul {
-                    consider(PersonalBest(kind: .bestAttempt(event: event), value: attempt.result, date: workout.start, workoutID: workout.id))
+                    consider(
+                        PersonalBest(
+                            kind: .bestAttempt(event: event), value: attempt.result, date: workout.start,
+                            workoutID: workout.id))
                 }
             }
         }
@@ -277,8 +294,11 @@ public enum PersonalBests {
 
     /// Personal bests set in `workout` against everything before it.
     public static func new(in workout: Workout, history: [Workout]) -> [PersonalBest] {
-        let before = Dictionary(uniqueKeysWithValues: compute(history.filter { $0.id != workout.id && $0.start < workout.start }).map { ($0.id, $0.value) })
-        return compute([workout]).filter { pb in before[pb.id].map { pb.value > $0 } ?? true }
+        let before = Dictionary(
+            uniqueKeysWithValues: compute(history.filter { $0.id != workout.id && $0.start < workout.start }).map {
+                ($0.id, $0.value)
+            })
+        return compute([workout]).filter { best in before[best.id].map { best.value > $0 } ?? true }
     }
 }
 
@@ -291,7 +311,9 @@ public struct WeeklyGoals: Hashable, Sendable {
     public let activeMinutes: Int
     public let strengthDays: Int
 
-    public init(workouts: [Workout], extraActiveMinutes: Int = 0, weekContaining date: Date, calendar: Calendar = .current) {
+    public init(
+        workouts: [Workout], extraActiveMinutes: Int = 0, weekContaining date: Date, calendar: Calendar = .current
+    ) {
         let week = calendar.dateInterval(of: .weekOfYear, for: date)
         let inWeek = workouts.filter { week?.contains($0.start) ?? false }
         activeMinutes = Int(inWeek.reduce(0) { $0 + $1.duration } / 60) + extraActiveMinutes
@@ -302,87 +324,28 @@ public struct WeeklyGoals: Hashable, Sendable {
 public enum WorkoutExport {
     /// One row per workout, for "export history as CSV" (spec 10.4).
     public static func csv(_ workouts: [Workout]) -> String {
-        let header = "id,title,sport,training_type,session_type,planned,mode,start,end,time_zone,duration_min,rpe,session_load,total_reps,distance_m,avg_heart_rate,note"
+        let header = [
+            "id", "title", "sport", "training_type", "session_type", "planned", "mode", "start", "end", "time_zone",
+            "duration_min", "rpe", "session_load", "total_reps", "distance_m", "avg_heart_rate", "note"
+        ].joined(separator: ",")
         let formatter = ISO8601DateFormatter()
         func field(_ text: String) -> String {
-            text.contains(where: { $0 == "," || $0 == "\"" || $0 == "\n" }) ? "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : text
+            text.contains(where: { $0 == "," || $0 == "\"" || $0 == "\n" })
+                ? "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : text
         }
-        let rows = workouts.sorted { $0.start < $1.start }.map { w in
+        let rows = workouts.sorted { $0.start < $1.start }.map { workout in
             [
-                w.id.uuidString, field(w.title), w.sportID ?? "", w.trainingType?.rawValue ?? "", w.sessionType.rawValue, w.isPlanned ? "yes" : "no", w.mode.rawValue,
-                formatter.string(from: w.start), formatter.string(from: w.end), w.timeZoneID, String(format: "%.1f", w.duration / 60),
-                w.rpe.map(String.init) ?? "", w.sessionLoad.map { String(format: "%.0f", $0) } ?? "", String(w.totalReps),
-                w.totalDistanceMetres.map { String(format: "%.0f", $0) } ?? "", w.averageHeartRate.map(String.init) ?? "", field(w.note)
+                workout.id.uuidString, field(workout.title), workout.sportID ?? "",
+                workout.trainingType?.rawValue ?? "",
+                workout.sessionType.rawValue, workout.isPlanned ? "yes" : "no", workout.mode.rawValue,
+                formatter.string(from: workout.start), formatter.string(from: workout.end), workout.timeZoneID,
+                String(format: "%.1f", workout.duration / 60),
+                workout.rpe.map(String.init) ?? "", workout.sessionLoad.map { String(format: "%.0f", $0) } ?? "",
+                String(workout.totalReps),
+                workout.totalDistanceMetres.map { String(format: "%.0f", $0) } ?? "",
+                workout.averageHeartRate.map(String.init) ?? "", field(workout.note)
             ].joined(separator: ",")
         }
         return ([header] + rows).joined(separator: "\n") + "\n"
-    }
-}
-
-// MARK: - Live session vitals (spec 9.1, 10.3)
-
-public struct HeartRatePoint: Codable, Hashable, Sendable {
-    public var date: Date
-    public var bpm: Double
-
-    public init(date: Date, bpm: Double) {
-        self.date = date
-        self.bpm = bpm
-    }
-}
-
-/// What the watch's live workout session measured, sent to the phone so the
-/// phone's workout record carries it.
-public struct SessionVitals: Codable, Hashable, Sendable {
-    public var start: Date
-    public var end: Date
-    public var heartRate: [HeartRatePoint]
-    public var activeEnergyKilocalories: Double?
-
-    public init(start: Date, end: Date, heartRate: [HeartRatePoint], activeEnergyKilocalories: Double?) {
-        self.start = start
-        self.end = end
-        self.heartRate = heartRate
-        self.activeEnergyKilocalories = activeEnergyKilocalories
-    }
-}
-
-/// Five zones as a share of maximum heart rate: 50-60, 60-70, 70-80, 80-90
-/// and 90%+.
-public enum HeartRateZones {
-    /// Tanaka estimate (208 - 0.7 x age); 190 when age is unknown.
-    public static func maxHeartRate(age: Int?) -> Double {
-        age.map { 208 - 0.7 * Double($0) } ?? 190
-    }
-
-    /// Seconds in each zone. Each reading counts until the next one, at most
-    /// 30 seconds, so a gap in the data is not counted as time in a zone.
-    public static func seconds(_ points: [HeartRatePoint], maxHeartRate: Double, end: Date) -> [Int] {
-        let sorted = points.sorted { $0.date < $1.date }
-        var zones = [Double](repeating: 0, count: 5)
-        for (index, point) in sorted.enumerated() {
-            let next = index + 1 < sorted.count ? sorted[index + 1].date : end
-            let share = point.bpm / maxHeartRate
-            guard share >= 0.5 else { continue }
-            zones[min(4, Int((share - 0.5) * 10))] += min(30, max(0, next.timeIntervalSince(point.date)))
-        }
-        return zones.map { Int($0.rounded()) }
-    }
-}
-
-extension Workout {
-    /// Adds the watch's heart rate and energy to this workout.
-    public mutating func apply(_ vitals: SessionVitals, age: Int?) {
-        let inside = vitals.heartRate.filter { $0.date >= start.addingTimeInterval(-60) && $0.date <= end.addingTimeInterval(60) }
-        if !inside.isEmpty {
-            averageHeartRate = Int((inside.map(\.bpm).reduce(0, +) / Double(inside.count)).rounded())
-            heartRateZoneSeconds = HeartRateZones.seconds(inside, maxHeartRate: HeartRateZones.maxHeartRate(age: age), end: min(end, vitals.end))
-        }
-        if let energy = vitals.activeEnergyKilocalories, energy > 0 { activeEnergyKilocalories = energy }
-    }
-
-    /// The watch session and this workout overlap.
-    public func overlaps(_ vitals: SessionVitals) -> Bool {
-        vitals.start < end.addingTimeInterval(120) && vitals.end > start.addingTimeInterval(-120)
     }
 }

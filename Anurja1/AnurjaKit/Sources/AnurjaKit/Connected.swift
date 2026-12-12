@@ -14,7 +14,10 @@ public struct RoomConditions: Codable, Hashable, Sendable {
     public var lightLux: Double?
     public var updated: Date
 
-    public init(temperatureCelsius: Double? = nil, humidityPercent: Double? = nil, carbonDioxidePPM: Double? = nil, airQualityIndex: Int? = nil, lightLux: Double? = nil, updated: Date) {
+    public init(
+        temperatureCelsius: Double? = nil, humidityPercent: Double? = nil, carbonDioxidePPM: Double? = nil,
+        airQualityIndex: Int? = nil, lightLux: Double? = nil, updated: Date
+    ) {
         self.temperatureCelsius = temperatureCelsius
         self.humidityPercent = humidityPercent
         self.carbonDioxidePPM = carbonDioxidePPM
@@ -87,7 +90,8 @@ public enum SuggestedScene: String, CaseIterable, Sendable {
 
     public var summary: String {
         switch self {
-        case .recoveryNight: "Dims lights, sets the AC or fan to your sleep temperature and silences non-essential devices."
+        case .recoveryNight:
+            "Dims lights, sets the AC or fan to your sleep temperature and silences non-essential devices."
         case .wakeUp: "Gradual light-up with a morning readiness summary, scaled to today's session."
         case .postSession: "Shifts lights and climate to a recovery setting after a hard session."
         case .strengthSession: "Bright lighting, fan or AC up, optional music."
@@ -109,7 +113,8 @@ public struct HeatAlertLimits: Codable, Hashable, Sendable {
     }
 
     public func isExceeded(by conditions: RoomConditions) -> Bool {
-        (conditions.temperatureCelsius ?? 0) > maxTemperatureCelsius || (conditions.humidityPercent ?? 0) > maxHumidityPercent
+        (conditions.temperatureCelsius ?? 0) > maxTemperatureCelsius
+            || (conditions.humidityPercent ?? 0) > maxHumidityPercent
     }
 }
 
@@ -142,8 +147,10 @@ public enum DataRoute: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var summary: String {
         switch self {
-        case .healthKit: "Reads what your watch or app writes to Apple Health. Covers many brands, though the data types vary."
-        case .vendorCloud: "Sign in to your watch brand's account and approve access. Needs a server, so it is not available yet."
+        case .healthKit:
+            "Reads what your watch or app writes to Apple Health. Covers many brands, though the data types vary."
+        case .vendorCloud:
+            "Sign in to your watch brand's account and approve access. Needs a server, so it is not available yet."
         case .aggregator: "One connection that covers many brands, through a third party. Not available yet."
         case .bluetoothHeartRate: "Live heart rate from chest straps and watches that broadcast it, with no cloud."
         case .fileImport: "Import workout files exported from any device."
@@ -179,7 +186,10 @@ public struct DataSource: Codable, Hashable, Identifiable, Sendable {
     public var lastSync: Date?
     public var types: [VitalKind: DataTypeSetting]
 
-    public init(id: String, name: String, route: DataRoute, isPrimary: Bool, lastSync: Date?, types: [VitalKind: DataTypeSetting]) {
+    public init(
+        id: String, name: String, route: DataRoute, isPrimary: Bool, lastSync: Date?,
+        types: [VitalKind: DataTypeSetting]
+    ) {
         self.id = id
         self.name = name
         self.route = route
@@ -204,7 +214,10 @@ public struct CoachShare: Codable, Hashable, Identifiable, Sendable {
     public var sharesNutrition: Bool
     public var since: Date
 
-    public init(id: String, name: String, role: CoachRole, sharedTypes: Set<VitalKind>, sharesWorkouts: Bool, sharesNutrition: Bool, since: Date) {
+    public init(
+        id: String, name: String, role: CoachRole, sharedTypes: Set<VitalKind>, sharesWorkouts: Bool,
+        sharesNutrition: Bool, since: Date
+    ) {
         self.id = id
         self.name = name
         self.role = role
@@ -234,7 +247,10 @@ public struct AthleteSummary: Codable, Hashable, Identifiable, Sendable {
     public var nutritionAdherence: Double?
     public var recentWorkouts: [Workout]
 
-    public init(id: String, name: String, sportID: String?, readiness: ReadinessSnapshot?, weeklyLoad: [Double], sleepHours: [Double], hrv: [Double], nutritionAdherence: Double?, recentWorkouts: [Workout]) {
+    public init(
+        id: String, name: String, sportID: String?, readiness: ReadinessSnapshot?, weeklyLoad: [Double],
+        sleepHours: [Double], hrv: [Double], nutritionAdherence: Double?, recentWorkouts: [Workout]
+    ) {
         self.id = id
         self.name = name
         self.sportID = sportID
@@ -250,17 +266,19 @@ public struct AthleteSummary: Codable, Hashable, Identifiable, Sendable {
     /// readiness when any vital is shared, sleep and HRV per type, load and
     /// workouts with workouts, adherence with nutrition. Notes stay private.
     public func filtered(for share: CoachShare) -> AthleteSummary {
-        AthleteSummary(id: id, name: name, sportID: sportID,
-                       readiness: share.sharedTypes.isEmpty ? nil : readiness,
-                       weeklyLoad: share.sharesWorkouts ? weeklyLoad : [],
-                       sleepHours: share.sharedTypes.contains(.sleep) ? sleepHours : [],
-                       hrv: share.sharedTypes.contains(.heartRateVariability) ? hrv : [],
-                       nutritionAdherence: share.sharesNutrition ? nutritionAdherence : nil,
-                       recentWorkouts: share.sharesWorkouts ? recentWorkouts.map { workout in
-                           var shared = workout
-                           shared.note = ""
-                           return shared
-                       } : [])
+        AthleteSummary(
+            id: id, name: name, sportID: sportID,
+            readiness: share.sharedTypes.isEmpty ? nil : readiness,
+            weeklyLoad: share.sharesWorkouts ? weeklyLoad : [],
+            sleepHours: share.sharedTypes.contains(.sleep) ? sleepHours : [],
+            hrv: share.sharedTypes.contains(.heartRateVariability) ? hrv : [],
+            nutritionAdherence: share.sharesNutrition ? nutritionAdherence : nil,
+            recentWorkouts: share.sharesWorkouts
+                ? recentWorkouts.map { workout in
+                    var shared = workout
+                    shared.note = ""
+                    return shared
+                } : [])
     }
 }
 
@@ -287,10 +305,14 @@ public enum DetectionState: Hashable, Sendable {
 
 /// One of the 33 MediaPipe pose landmarks, in normalised image coordinates.
 public struct PoseLandmark: Codable, Hashable, Sendable {
+    // Standard coordinate names, as in MediaPipe's output.
+    // swiftlint:disable:next identifier_name
     public var x: Double
+    // swiftlint:disable:next identifier_name
     public var y: Double
     public var visibility: Double
 
+    // swiftlint:disable:next identifier_name
     public init(x: Double, y: Double, visibility: Double) {
         self.x = x
         self.y = y
@@ -317,7 +339,10 @@ public struct DetectedSet: Codable, Hashable, Sendable {
     public var rangeOfMotionDegrees: Double?
     public var cues: [FormCue]
 
-    public init(exerciseID: String, reps: Int, confidence: Double, source: RecordingSource, rangeOfMotionDegrees: Double? = nil, cues: [FormCue] = []) {
+    public init(
+        exerciseID: String, reps: Int, confidence: Double, source: RecordingSource, rangeOfMotionDegrees: Double? = nil,
+        cues: [FormCue] = []
+    ) {
         self.exerciseID = exerciseID
         self.reps = reps
         self.confidence = confidence
@@ -336,7 +361,10 @@ public struct GlanceSnapshot: Codable, Hashable, Sendable {
     public var waterMillilitres: Int
     public var waterTarget: Int
 
-    public init(readinessScore: Int?, readinessBand: ReadinessBand?, nextSessionName: String?, nextSessionDate: Date?, waterMillilitres: Int, waterTarget: Int) {
+    public init(
+        readinessScore: Int?, readinessBand: ReadinessBand?, nextSessionName: String?, nextSessionDate: Date?,
+        waterMillilitres: Int, waterTarget: Int
+    ) {
         self.readinessScore = readinessScore
         self.readinessBand = readinessBand
         self.nextSessionName = nextSessionName

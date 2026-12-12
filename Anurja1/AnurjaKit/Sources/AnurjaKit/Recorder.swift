@@ -12,7 +12,10 @@ public struct WorkoutPlan: Hashable, Sendable {
     public var mode: LoggingMode
     public var items: [Prescription]
 
-    public init(title: String, sportID: String? = nil, trainingType: TrainingType? = nil, event: String? = nil, sessionType: SessionType, isPlanned: Bool, mode: LoggingMode, items: [Prescription] = []) {
+    public init(
+        title: String, sportID: String? = nil, trainingType: TrainingType? = nil, event: String? = nil,
+        sessionType: SessionType, isPlanned: Bool, mode: LoggingMode, items: [Prescription] = []
+    ) {
         self.title = title
         self.sportID = sportID
         self.trainingType = trainingType
@@ -24,8 +27,10 @@ public struct WorkoutPlan: Hashable, Sendable {
     }
 
     public init(session: ProgramSession) {
-        self.init(title: session.name, trainingType: session.trainingType, sessionType: session.trainingType == .mobility || session.trainingType == .mindBody ? .recovery : .strength,
-                  isPlanned: true, mode: session.trainingType.loggingMode, items: session.items)
+        self.init(
+            title: session.name, trainingType: session.trainingType,
+            sessionType: session.trainingType == .mobility || session.trainingType == .mindBody ? .recovery : .strength,
+            isPlanned: true, mode: session.trainingType.loggingMode, items: session.items)
     }
 
     /// "Copy last session": the same exercises with the sets that were done.
@@ -38,8 +43,10 @@ public struct WorkoutPlan: Hashable, Sendable {
             counts[set.exerciseID, default: 0] += 1
             reps[set.exerciseID] = set.reps
         }
-        self.init(title: workout.title, sportID: workout.sportID, trainingType: workout.trainingType, event: workout.event, sessionType: workout.sessionType, isPlanned: false, mode: workout.mode,
-                  items: order.map { Prescription($0, sets: counts[$0] ?? 1, reps: String(reps[$0] ?? 0)) })
+        self.init(
+            title: workout.title, sportID: workout.sportID, trainingType: workout.trainingType, event: workout.event,
+            sessionType: workout.sessionType, isPlanned: false, mode: workout.mode,
+            items: order.map { Prescription($0, sets: counts[$0] ?? 1, reps: String(reps[$0] ?? 0)) })
     }
 }
 
@@ -110,7 +117,8 @@ public final class WorkoutRecorder {
         sets.append(set)
         let rest = plan.items.first { $0.exerciseID == set.exerciseID }?.restSeconds ?? 0
         restEndsAt = rest > 0 ? now.addingTimeInterval(TimeInterval(rest)) : nil
-        if let current = currentPrescription, current.exerciseID == set.exerciseID, setsDone(for: current.exerciseID) >= current.sets {
+        if let current = currentPrescription, current.exerciseID == set.exerciseID,
+            setsDone(for: current.exerciseID) >= current.sets {
             advance()
         }
     }
@@ -127,14 +135,18 @@ public final class WorkoutRecorder {
 
     /// Marks a lap, round, interval or pool length.
     public func markSplit(distanceMetres: Double? = nil, restSeconds: Double? = nil, at now: Date = Date()) {
-        splits.append(Split(seconds: now.timeIntervalSince(lastSplitAt), distanceMetres: distanceMetres, restSeconds: restSeconds))
+        splits.append(
+            Split(seconds: now.timeIntervalSince(lastSplitAt), distanceMetres: distanceMetres, restSeconds: restSeconds)
+        )
         lastSplitAt = now
     }
 
     public func addAttempt(_ attempt: Attempt) { attempts.append(attempt) }
 
     public var comparison: [PlannedVersusDone] {
-        plan.items.map { PlannedVersusDone(exerciseID: $0.exerciseID, plannedSets: $0.sets, doneSets: setsDone(for: $0.exerciseID)) }
+        plan.items.map {
+            PlannedVersusDone(exerciseID: $0.exerciseID, plannedSets: $0.sets, doneSets: setsDone(for: $0.exerciseID))
+        }
     }
 
     /// The last logged set of an exercise, for pre-filling (spec 8.3).
@@ -148,10 +160,15 @@ public final class WorkoutRecorder {
     public func finish(rpe: Int?, note: String, at now: Date = Date()) -> Workout {
         if isPaused { resume(at: now) }
         let end = start.addingTimeInterval(elapsed(at: now))
-        return Workout(id: id, title: plan.title, sportID: plan.sportID, trainingType: plan.trainingType, event: plan.event, sessionType: plan.sessionType, isPlanned: plan.isPlanned,
-                       mode: plan.mode, start: start, end: end, rpe: rpe, note: note, sets: sets, attempts: attempts, splits: splits,
-                       poolLengthMetres: plan.mode == .poolLaps ? poolLengthMetres : nil, stroke: plan.mode == .poolLaps ? stroke : nil,
-                       match: plan.mode == .match ? match : nil, distanceMetres: distanceMetres,
-                       equipmentIDs: Array(Set(plan.items.compactMap { $0.exercise?.equipmentIDs.first }).filter { $0 != "none" }).sorted())
+        return Workout(
+            id: id, title: plan.title, sportID: plan.sportID, trainingType: plan.trainingType, event: plan.event,
+            sessionType: plan.sessionType, isPlanned: plan.isPlanned,
+            mode: plan.mode, start: start, end: end, rpe: rpe, note: note, sets: sets, attempts: attempts,
+            splits: splits,
+            poolLengthMetres: plan.mode == .poolLaps ? poolLengthMetres : nil,
+            stroke: plan.mode == .poolLaps ? stroke : nil,
+            match: plan.mode == .match ? match : nil, distanceMetres: distanceMetres,
+            equipmentIDs: Array(Set(plan.items.compactMap { $0.exercise?.equipmentIDs.first }).filter { $0 != "none" })
+                .sorted())
     }
 }

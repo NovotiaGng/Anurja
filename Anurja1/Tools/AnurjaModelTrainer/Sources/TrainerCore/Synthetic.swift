@@ -22,33 +22,38 @@ public enum SyntheticRecordings {
         return pose
     }
 
-    struct V { var x, y, z: Double
-        static func + (a: V, b: V) -> V { V(x: a.x + b.x, y: a.y + b.y, z: a.z + b.z) }
-        func s(_ k: Double) -> V { V(x: x * k, y: y * k, z: z * k) }
-        var p: Point3 { Point3(x: x, y: y, z: z) }
+    struct Vector {
+        // swiftlint:disable:next identifier_name
+        var x, y, z: Double
+        static func + (lhs: Vector, rhs: Vector) -> Vector {
+            Vector(x: lhs.x + rhs.x, y: lhs.y + rhs.y, z: lhs.z + rhs.z)
+        }
+        func scaled(_ factor: Double) -> Vector { Vector(x: x * factor, y: y * factor, z: z * factor) }
+        var point: Point3 { Point3(x: x, y: y, z: z) }
     }
 
-    /// A direction at `degrees` from unit `u`, turned in the y-z plane.
-    static func turn(_ u: V, _ degrees: Double) -> V {
-        let t = degrees * .pi / 180, perpendicular = V(x: 0, y: -u.z, z: u.y)
-        return u.s(cos(t)) + perpendicular.s(sin(t))
+    /// A direction at `degrees` from `unit`, turned in the y-z plane.
+    static func turn(_ unit: Vector, _ degrees: Double) -> Vector {
+        let radians = degrees * .pi / 180, perpendicular = Vector(x: 0, y: -unit.z, z: unit.y)
+        return unit.scaled(cos(radians)) + perpendicular.scaled(sin(radians))
     }
 
     static func frame(_ pose: Pose, time: TimeInterval, scale: Double, noise: inout Noise) -> PoseFrame {
         var world = Array(repeating: Point3(x: 0, y: 0, z: 0), count: 33)
-        let l = pose.lean * .pi / 180
-        let trunkUp = V(x: 0, y: -cos(l), z: sin(l))
-        for (side, x) in [(0, -0.1), (1, 0.1)] {
-            let hip = V(x: x * scale, y: 0, z: 0)
-            let shoulder = hip + trunkUp.s(0.5 * scale) + V(x: x * scale, y: 0, z: 0)
-            let knee = hip + V(x: 0, y: 0.45 * scale, z: 0)
-            let ankle = knee + turn(V(x: 0, y: -1, z: 0), pose.knee + noise.next(2)).s(0.45 * scale)
-            let towardsHip = V(x: -trunkUp.x, y: -trunkUp.y, z: -trunkUp.z)
+        let lean = pose.lean * .pi / 180
+        let trunkUp = Vector(x: 0, y: -cos(lean), z: sin(lean))
+        for (side, offset) in [(0, -0.1), (1, 0.1)] {
+            let hip = Vector(x: offset * scale, y: 0, z: 0)
+            let shoulder = hip + trunkUp.scaled(0.5 * scale) + Vector(x: offset * scale, y: 0, z: 0)
+            let knee = hip + Vector(x: 0, y: 0.45 * scale, z: 0)
+            let ankle = knee + turn(Vector(x: 0, y: -1, z: 0), pose.knee + noise.next(2)).scaled(0.45 * scale)
+            let towardsHip = Vector(x: -trunkUp.x, y: -trunkUp.y, z: -trunkUp.z)
             let arm = turn(towardsHip, pose.shoulder + noise.next(2))
-            let elbow = shoulder + arm.s(0.3 * scale)
-            let wrist = elbow + turn(V(x: -arm.x, y: -arm.y, z: -arm.z), pose.elbow + noise.next(2)).s(0.28 * scale)
-            world[23 + side] = hip.p; world[11 + side] = shoulder.p; world[25 + side] = knee.p
-            world[27 + side] = ankle.p; world[13 + side] = elbow.p; world[15 + side] = wrist.p
+            let elbow = shoulder + arm.scaled(0.3 * scale)
+            let forearm = turn(Vector(x: -arm.x, y: -arm.y, z: -arm.z), pose.elbow + noise.next(2))
+            let wrist = elbow + forearm.scaled(0.28 * scale)
+            world[23 + side] = hip.point; world[11 + side] = shoulder.point; world[25 + side] = knee.point
+            world[27 + side] = ankle.point; world[13 + side] = elbow.point; world[15 + side] = wrist.point
         }
         let image = (0..<33).map { _ in PoseLandmark(x: 0.5, y: 0.5, visibility: 0.95) }
         return PoseFrame(time: time, image: image, world: world)
@@ -76,12 +81,17 @@ public enum SyntheticRecordings {
             for exercise in exercises {
                 var frames: [PoseFrame] = []
                 let perRep = Int(30 * seconds)
-                for i in 0..<(perRep * reps) {
-                    let phase = Double(i % perRep) / Double(perRep)
-                    frames.append(frame(pose(exercise, phase: phase, range: range), time: 1000 + Double(i) / 30, scale: scale, noise: &noise))
+                for index in 0..<(perRep * reps) {
+                    let phase = Double(index % perRep) / Double(perRep)
+                    frames.append(
+                        frame(
+                            pose(exercise, phase: phase, range: range), time: 1000 + Double(index) / 30, scale: scale,
+                            noise: &noise))
                 }
-                recordings.append(LabelledRecording(participantCode: "SYNTH-\(person)", exerciseID: exercise, reps: reps, view: .side,
-                                                    consentDate: Date(timeIntervalSince1970: 0), isSynthetic: true, frames: frames, motion: []))
+                recordings.append(
+                    LabelledRecording(
+                        participantCode: "SYNTH-\(person)", exerciseID: exercise, reps: reps, view: .side,
+                        consentDate: Date(timeIntervalSince1970: 0), isSynthetic: true, frames: frames, motion: []))
             }
         }
         return recordings

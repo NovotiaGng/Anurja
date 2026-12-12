@@ -21,7 +21,9 @@ struct LibraryTests {
         }
         for program in ProgramLibrary.all {
             for session in program.sessions {
-                for item in session.items { #expect(ids.contains(item.exerciseID), "\(program.id) → \(item.exerciseID)") }
+                for item in session.items {
+                    #expect(ids.contains(item.exerciseID), "\(program.id) → \(item.exerciseID)")
+                }
             }
         }
     }
@@ -59,17 +61,26 @@ struct WorkoutTests {
     private let start = Date(timeIntervalSince1970: 1_800_000_000)
 
     @Test func sessionLoadIsDurationTimesRPE() {
-        let workout = Workout(title: "Run", sessionType: .conditioning, isPlanned: false, mode: .distancePace, start: start, end: start.addingTimeInterval(45 * 60), rpe: 6)
+        let workout = Workout(
+            title: "Run", sessionType: .conditioning, isPlanned: false, mode: .distancePace, start: start,
+            end: start.addingTimeInterval(45 * 60), rpe: 6)
         #expect(workout.sessionLoad == 270)
-        #expect(Workout(title: "No RPE", sessionType: .strength, isPlanned: false, mode: .setsRepsLoad, start: start, end: start).sessionLoad == nil)
+        #expect(
+            Workout(
+                title: "No RPE", sessionType: .strength, isPlanned: false, mode: .setsRepsLoad, start: start, end: start
+            ).sessionLoad == nil)
     }
 
     @Test func personalBestsUseEstimatedOneRepMaxAndValidAttempts() {
-        let first = Workout(title: "A", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: start, end: start.addingTimeInterval(3600),
-                            sets: [LoggedSet(exerciseID: "back_squat", reps: 5, loadKg: 100)])
-        let second = Workout(title: "B", event: "Long jump", sessionType: .technique, isPlanned: true, mode: .attempts, start: start.addingTimeInterval(86_400), end: start.addingTimeInterval(90_000),
-                             sets: [LoggedSet(exerciseID: "back_squat", reps: 3, loadKg: 110)],
-                             attempts: [Attempt(result: 6.2, unit: .metres), Attempt(result: 6.9, unit: .metres, isFoul: true)])
+        let first = Workout(
+            title: "A", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: start,
+            end: start.addingTimeInterval(3600),
+            sets: [LoggedSet(exerciseID: "back_squat", reps: 5, loadKg: 100)])
+        let second = Workout(
+            title: "B", event: "Long jump", sessionType: .technique, isPlanned: true, mode: .attempts,
+            start: start.addingTimeInterval(86_400), end: start.addingTimeInterval(90_000),
+            sets: [LoggedSet(exerciseID: "back_squat", reps: 3, loadKg: 110)],
+            attempts: [Attempt(result: 6.2, unit: .metres), Attempt(result: 6.9, unit: .metres, isFoul: true)])
         let bests = PersonalBests.compute([first, second])
         let squat = bests.first { $0.kind == .estimatedOneRepMax(exerciseID: "back_squat") }
         #expect(squat?.value == 110 * (1 + 3.0 / 30))
@@ -83,9 +94,15 @@ struct WorkoutTests {
         calendar.timeZone = TimeZone(identifier: "UTC")!
         let monday = calendar.date(from: DateComponents(year: 2026, month: 12, day: 7, hour: 8))!
         let workouts = [
-            Workout(title: "Lift", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: monday, end: monday.addingTimeInterval(3600)),
-            Workout(title: "Lift 2", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: monday.addingTimeInterval(7200), end: monday.addingTimeInterval(9000)),
-            Workout(title: "Run", sessionType: .conditioning, isPlanned: false, mode: .distancePace, start: monday.addingTimeInterval(2 * 86_400), end: monday.addingTimeInterval(2 * 86_400 + 1800))
+            Workout(
+                title: "Lift", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: monday,
+                end: monday.addingTimeInterval(3600)),
+            Workout(
+                title: "Lift 2", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad,
+                start: monday.addingTimeInterval(7200), end: monday.addingTimeInterval(9000)),
+            Workout(
+                title: "Run", sessionType: .conditioning, isPlanned: false, mode: .distancePace,
+                start: monday.addingTimeInterval(2 * 86_400), end: monday.addingTimeInterval(2 * 86_400 + 1800))
         ]
         let goals = WeeklyGoals(workouts: workouts, weekContaining: monday, calendar: calendar)
         #expect(goals.activeMinutes == 120)
@@ -93,7 +110,9 @@ struct WorkoutTests {
     }
 
     @Test func csvEscapesTextFields() {
-        let workout = Workout(title: "Squat, heavy", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: start, end: start.addingTimeInterval(600), note: "said \"good\"")
+        let workout = Workout(
+            title: "Squat, heavy", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: start,
+            end: start.addingTimeInterval(600), note: "said \"good\"")
         let csv = WorkoutExport.csv([workout])
         #expect(csv.contains("\"Squat, heavy\""))
         #expect(csv.contains("\"said \"\"good\"\"\""))
@@ -132,7 +151,8 @@ struct ProfileTests {
 
     @Test func nutritionTargetsHaveAFloorAndNeedWeight() {
         #expect(NutritionTargets(profile: UserProfile()).proteinGrams == nil)
-        let small = UserProfile(birthYear: 1990, sex: .female, heightCm: 150, weightKg: 45, goal: .loseFat, daysPerWeek: 1)
+        let small = UserProfile(
+            birthYear: 1990, sex: .female, heightCm: 150, weightKg: 45, goal: .loseFat, daysPerWeek: 1)
         let targets = NutritionTargets(profile: small)
         #expect((targets.kcal?.lowerBound ?? 0) >= NutritionTargets.minimumKcal)
         #expect(targets.proteinGrams == 72...99)
@@ -170,7 +190,8 @@ struct TagTests {
 
     @Test @MainActor func repositorySaveIsIdempotent() {
         let repo = InMemoryWorkoutRepository()
-        let workout = Workout(title: "A", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: Date(), end: Date())
+        let workout = Workout(
+            title: "A", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: Date(), end: Date())
         repo.save(workout)
         repo.save(workout)
         #expect(repo.workouts().count == 1)
@@ -183,7 +204,9 @@ struct RecorderTests {
     private let start = Date(timeIntervalSince1970: 1_800_000_000)
 
     @Test func pauseIsExcludedFromDuration() {
-        let recorder = WorkoutRecorder(plan: WorkoutPlan(title: "Run", sessionType: .conditioning, isPlanned: false, mode: .distancePace), now: start)
+        let recorder = WorkoutRecorder(
+            plan: WorkoutPlan(title: "Run", sessionType: .conditioning, isPlanned: false, mode: .distancePace),
+            now: start)
         recorder.pause(at: start.addingTimeInterval(600))
         recorder.resume(at: start.addingTimeInterval(900))
         let workout = recorder.finish(rpe: 5, note: "", at: start.addingTimeInterval(1500))
@@ -192,8 +215,12 @@ struct RecorderTests {
     }
 
     @Test func loggingAllSetsAdvancesAndStartsRest() {
-        let plan = WorkoutPlan(title: "A", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad,
-                               items: [Prescription("back_squat", sets: 2, reps: "5", rest: 120), Prescription("bench_press", sets: 2, reps: "5")])
+        let plan = WorkoutPlan(
+            title: "A", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad,
+            items: [
+                Prescription("back_squat", sets: 2, reps: "5", rest: 120),
+                Prescription("bench_press", sets: 2, reps: "5")
+            ])
         let recorder = WorkoutRecorder(plan: plan, now: start)
         recorder.logSet(LoggedSet(exerciseID: "back_squat", reps: 5, loadKg: 80), now: start)
         #expect(recorder.restEndsAt == start.addingTimeInterval(120))
@@ -204,8 +231,12 @@ struct RecorderTests {
     }
 
     @Test func copyLastSessionKeepsExerciseOrder() {
-        let workout = Workout(title: "Legs", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: start, end: start,
-                              sets: [LoggedSet(exerciseID: "back_squat", reps: 5), LoggedSet(exerciseID: "back_squat", reps: 5), LoggedSet(exerciseID: "leg_curl", reps: 12)])
+        let workout = Workout(
+            title: "Legs", sessionType: .strength, isPlanned: true, mode: .setsRepsLoad, start: start, end: start,
+            sets: [
+                LoggedSet(exerciseID: "back_squat", reps: 5), LoggedSet(exerciseID: "back_squat", reps: 5),
+                LoggedSet(exerciseID: "leg_curl", reps: 12)
+            ])
         let plan = WorkoutPlan(repeating: workout)
         #expect(plan.items.map(\.exerciseID) == ["back_squat", "leg_curl"])
         #expect(plan.items.first?.sets == 2)
@@ -213,7 +244,8 @@ struct RecorderTests {
     }
 
     @Test func splitsMeasureFromThePreviousMark() {
-        let recorder = WorkoutRecorder(plan: WorkoutPlan(title: "Swim", sessionType: .conditioning, isPlanned: false, mode: .poolLaps), now: start)
+        let recorder = WorkoutRecorder(
+            plan: WorkoutPlan(title: "Swim", sessionType: .conditioning, isPlanned: false, mode: .poolLaps), now: start)
         recorder.markSplit(distanceMetres: 25, at: start.addingTimeInterval(30))
         recorder.markSplit(distanceMetres: 25, at: start.addingTimeInterval(65))
         #expect(recorder.splits.map(\.seconds) == [30, 35])

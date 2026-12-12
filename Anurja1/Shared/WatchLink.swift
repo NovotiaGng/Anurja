@@ -53,13 +53,18 @@ final class PhoneWatchLink: NSObject, CompanionLink, WCSessionDelegate {
 
     private func ping() {
         let sent = Date().timeIntervalSince1970
-        WCSession.default.sendMessage([LinkKey.ping: sent], replyHandler: { reply in
-            let received = Date().timeIntervalSince1970
-            guard let watchReceived = reply[LinkKey.received] as? Double, let watchReplied = reply[LinkKey.replied] as? Double else { return }
-            Task { @MainActor in
-                self.clock.add(.init(sent: sent, watchReceived: watchReceived, watchReplied: watchReplied, received: received))
-            }
-        })
+        WCSession.default.sendMessage(
+            [LinkKey.ping: sent],
+            replyHandler: { reply in
+                let received = Date().timeIntervalSince1970
+                guard let watchReceived = reply[LinkKey.received] as? Double,
+                    let watchReplied = reply[LinkKey.replied] as? Double
+                else { return }
+                Task { @MainActor in
+                    self.clock.add(
+                        .init(sent: sent, watchReceived: watchReceived, watchReplied: watchReplied, received: received))
+                }
+            })
     }
 
     nonisolated func session(_ session: WCSession, didReceiveMessageData messageData: Data) {
@@ -68,11 +73,12 @@ final class PhoneWatchLink: NSObject, CompanionLink, WCSessionDelegate {
             // Until the first round trip there is no offset; those samples
             // cannot be matched to frames, so they are dropped.
             guard let offset = self.clock.offset else { return }
-            self.onMotion?(samples.map { sample in
-                var moved = sample
-                moved.time -= offset
-                return moved
-            })
+            self.onMotion?(
+                samples.map { sample in
+                    var moved = sample
+                    moved.time -= offset
+                    return moved
+                })
         }
     }
 
@@ -84,7 +90,9 @@ final class PhoneWatchLink: NSObject, CompanionLink, WCSessionDelegate {
 
     func send(_ snapshot: GlanceSnapshot, todaySession: ProgramSession?) {
         let session = WCSession.default
-        guard WCSession.isSupported(), session.activationState == .activated, session.isPaired, session.isWatchAppInstalled else { return }
+        guard WCSession.isSupported(), session.activationState == .activated, session.isPaired,
+            session.isWatchAppInstalled
+        else { return }
         var context: [String: Any] = [:]
         if let data = try? JSONEncoder().encode(snapshot) { context[LinkKey.glance] = data }
         if let todaySession, let data = try? JSONEncoder().encode(todaySession) { context[LinkKey.session] = data }
@@ -95,12 +103,15 @@ final class PhoneWatchLink: NSObject, CompanionLink, WCSessionDelegate {
         if let data = userInfo[LinkKey.set] as? Data, let set = try? JSONDecoder().decode(LoggedSet.self, from: data) {
             Task { @MainActor in self.onLoggedSet?(set) }
         }
-        if let data = userInfo[LinkKey.vitals] as? Data, let vitals = try? JSONDecoder().decode(SessionVitals.self, from: data) {
+        if let data = userInfo[LinkKey.vitals] as? Data,
+            let vitals = try? JSONDecoder().decode(SessionVitals.self, from: data) {
             Task { @MainActor in self.onVitals?(vitals) }
         }
     }
 
-    nonisolated func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+    nonisolated func session(
+        _ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?
+    ) {}
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
 
     /// Re-activate after the person switches to another paired watch.
@@ -122,14 +133,16 @@ final class WatchPhoneLink: NSObject, WatchCompanionLink, WCSessionDelegate {
     }
 
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
-        if let on = message[LinkKey.motionStream] as? Bool {
-            Task { @MainActor in self.onMotionStreamRequest?(on) }
+        if let streaming = message[LinkKey.motionStream] as? Bool {
+            Task { @MainActor in self.onMotionStreamRequest?(streaming) }
         }
     }
 
     /// Clock pings: answer at once with when the ping arrived and when the
     /// reply left.
-    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
+    nonisolated func session(
+        _ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void
+    ) {
         let received = Date().timeIntervalSince1970
         guard message[LinkKey.ping] != nil else { return replyHandler([:]) }
         replyHandler([LinkKey.received: received, LinkKey.replied: Date().timeIntervalSince1970])
@@ -150,7 +163,9 @@ final class WatchPhoneLink: NSObject, WatchCompanionLink, WCSessionDelegate {
         WCSession.default.transferUserInfo([LinkKey.vitals: data])
     }
 
-    nonisolated func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+    nonisolated func session(
+        _ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?
+    ) {
         let context = session.receivedApplicationContext
         Task { @MainActor in self.deliver(context) }
     }
@@ -160,8 +175,12 @@ final class WatchPhoneLink: NSObject, WatchCompanionLink, WCSessionDelegate {
     }
 
     private func deliver(_ context: [String: Any]) {
-        guard let data = context[LinkKey.glance] as? Data, let snapshot = try? JSONDecoder().decode(GlanceSnapshot.self, from: data) else { return }
-        let session = (context[LinkKey.session] as? Data).flatMap { try? JSONDecoder().decode(ProgramSession.self, from: $0) }
+        guard let data = context[LinkKey.glance] as? Data,
+            let snapshot = try? JSONDecoder().decode(GlanceSnapshot.self, from: data)
+        else { return }
+        let session = (context[LinkKey.session] as? Data).flatMap {
+            try? JSONDecoder().decode(ProgramSession.self, from: $0)
+        }
         onGlance?(snapshot, session)
     }
 }

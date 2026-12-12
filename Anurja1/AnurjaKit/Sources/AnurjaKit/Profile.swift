@@ -82,7 +82,9 @@ public struct QuietHours: Codable, Hashable, Sendable {
     /// quiet hours end, so an alert waits instead of being lost.
     public func nextAllowed(after date: Date, calendar: Calendar = .current) -> Date {
         guard contains(hour: calendar.component(.hour, from: date)),
-              let end = calendar.nextDate(after: date, matching: DateComponents(hour: endHour, minute: 0), matchingPolicy: .nextTime) else { return date }
+            let end = calendar.nextDate(
+                after: date, matching: DateComponents(hour: endHour, minute: 0), matchingPolicy: .nextTime)
+        else { return date }
         return end
     }
 }
@@ -93,11 +95,12 @@ extension BaselineAlert {
     /// Stable per day, so the same alert is sent at most once a day.
     public func identifier(on date: Date, calendar: Calendar = .current) -> String {
         let day = calendar.dateComponents([.year, .month, .day], from: date)
-        let name = switch self {
-        case .restingHeartRateHigh: "rhr"
-        case .hrvLow: "hrv"
-        case .loadSpike: "load"
-        }
+        let name =
+            switch self {
+            case .restingHeartRateHigh: "rhr"
+            case .hrvLow: "hrv"
+            case .loadSpike: "load"
+            }
         return "alert.\(name).\(day.year ?? 0)-\(day.month ?? 0)-\(day.day ?? 0)"
     }
 }
@@ -128,7 +131,15 @@ public struct UserProfile: Codable, Hashable, Sendable {
     /// consent, and parental consent for minors (spec 8.6).
     public var savesDetectionClips: Bool
 
-    public init(name: String = "", birthYear: Int? = nil, sex: Sex = .notSaid, heightCm: Double? = nil, weightKg: Double? = nil, mode: AppMode = .everyday, goal: FitnessGoal = .stayHealthy, experience: Experience = .new, daysPerWeek: Int = 3, minutesPerSession: Int = 45, location: TrainingLocation = .fullGym, conditions: Set<HealthCondition> = [], injuries: String = "", questionnaireYes: Set<ReadinessQuestion> = [], primarySportID: String? = nil, secondarySportIDs: [String] = [], programID: String? = nil, parentalConsent: ParentalConsent? = nil, quietHours: QuietHours = QuietHours(), doctorRanges: [VitalKind: ClosedRange<Double>] = [:], savesDetectionClips: Bool = false) {
+    public init(
+        name: String = "", birthYear: Int? = nil, sex: Sex = .notSaid, heightCm: Double? = nil, weightKg: Double? = nil,
+        mode: AppMode = .everyday, goal: FitnessGoal = .stayHealthy, experience: Experience = .new,
+        daysPerWeek: Int = 3, minutesPerSession: Int = 45, location: TrainingLocation = .fullGym,
+        conditions: Set<HealthCondition> = [], injuries: String = "", questionnaireYes: Set<ReadinessQuestion> = [],
+        primarySportID: String? = nil, secondarySportIDs: [String] = [], programID: String? = nil,
+        parentalConsent: ParentalConsent? = nil, quietHours: QuietHours = QuietHours(),
+        doctorRanges: [VitalKind: ClosedRange<Double>] = [:], savesDetectionClips: Bool = false
+    ) {
         self.name = name
         self.birthYear = birthYear
         self.sex = sex
@@ -176,40 +187,55 @@ public enum StarterPlan {
     /// Picks a starter program from the library from the onboarding answers
     /// (spec 7.1). Caution answers always get the gentle program.
     public static func program(for profile: UserProfile) -> ProgramTemplate {
-        func pick(_ id: String) -> ProgramTemplate { ProgramLibrary.program(id: id) ?? ProgramLibrary.all[0] }
-        if profile.needsCaution { return pick("gentle_start") }
-        if profile.mode == .athlete, let sport = profile.primarySport {
-            switch sport.id {
-            case "athletics_sprints", "athletics_jumps", "athletics_throws", "volleyball", "basketball":
-                return pick(profile.experience == .regular ? "power_speed_block" : "beginner_full_body")
-            case "powerlifting":
-                return pick(profile.experience == .regular ? "powerlifting_12_week" : "beginner_full_body")
-            case "athletics_middle", "cycling", "swimming", "rope_skipping":
-                return pick("aerobic_base")
-            case "yoga", "chess", "archery", "equestrian":
-                return pick("move_better")
-            default:
-                break
-            }
+        ProgramLibrary.program(id: programID(for: profile)) ?? ProgramLibrary.all[0]
+    }
+
+    static func programID(for profile: UserProfile) -> String {
+        if profile.needsCaution { return "gentle_start" }
+        if profile.mode == .athlete, let sport = profile.primarySport, let id = sportProgram(sport, profile) {
+            return id
         }
-        if profile.location != .fullGym {
-            switch profile.goal {
-            case .improveStamina: return pick("aerobic_base")
-            case .moveBetter: return pick("move_better")
-            default: return pick("home_minimal")
-            }
+        return profile.location == .fullGym ? gymProgram(profile) : homeProgram(profile.goal)
+    }
+
+    /// Sports whose demands call for a particular block; nil for the rest.
+    static func sportProgram(_ sport: SportProfile, _ profile: UserProfile) -> String? {
+        let experienced = profile.experience == .regular
+        switch sport.id {
+        case "athletics_sprints", "athletics_jumps", "athletics_throws", "volleyball", "basketball":
+            return experienced ? "power_speed_block" : "beginner_full_body"
+        case "powerlifting":
+            return experienced ? "powerlifting_12_week" : "beginner_full_body"
+        case "athletics_middle", "cycling", "swimming", "rope_skipping":
+            return "aerobic_base"
+        case "yoga", "chess", "archery", "equestrian":
+            return "move_better"
+        default:
+            return nil
         }
+    }
+
+    static func homeProgram(_ goal: FitnessGoal) -> String {
+        switch goal {
+        case .improveStamina: "aerobic_base"
+        case .moveBetter: "move_better"
+        default: "home_minimal"
+        }
+    }
+
+    static func gymProgram(_ profile: UserProfile) -> String {
+        let experienced = profile.experience == .regular
         switch profile.goal {
-        case .loseFat: return pick("fat_loss_mix")
-        case .improveStamina: return pick("aerobic_base")
-        case .moveBetter: return pick("move_better")
+        case .loseFat: return "fat_loss_mix"
+        case .improveStamina: return "aerobic_base"
+        case .moveBetter: return "move_better"
         case .buildMuscle:
-            guard profile.experience == .regular else { return pick("beginner_full_body") }
-            return pick(profile.daysPerWeek >= 6 ? "push_pull_legs" : "upper_lower")
+            guard experienced else { return "beginner_full_body" }
+            return profile.daysPerWeek >= 6 ? "push_pull_legs" : "upper_lower"
         case .getStronger:
-            return pick(profile.experience == .regular && profile.daysPerWeek >= 4 ? "upper_lower" : "beginner_full_body")
+            return experienced && profile.daysPerWeek >= 4 ? "upper_lower" : "beginner_full_body"
         case .getFitter, .stayHealthy:
-            return pick("beginner_full_body")
+            return "beginner_full_body"
         }
     }
 }

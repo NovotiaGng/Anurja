@@ -10,13 +10,16 @@ enum SyntheticPose {
     /// A standing skeleton (y points down, metres around the hips) whose
     /// knees bend to `knee` degrees, elbows to `elbow` and trunk leans
     /// forward by `lean` degrees.
-    static func frame(time: TimeInterval, knee: Double, elbow: Double = 170, lean: Double = 5, rightKneeOffset: Double = 0, visible: Bool = true) -> PoseFrame {
+    static func frame(
+        time: TimeInterval, knee: Double, elbow: Double = 170, lean: Double = 5, rightKneeOffset: Double = 0,
+        visible: Bool = true
+    ) -> PoseFrame {
         var world = Array(repeating: Point3(x: 0, y: 0, z: 0), count: 33)
-        let l = lean * .pi / 180
-        for (side, x) in [(0, -0.1), (1, 0.1)] {
-            let hip = Point3(x: x, y: 0, z: 0)
-            let shoulder = Point3(x: x * 2, y: -0.5 * cos(l), z: 0.5 * sin(l))
-            let kneePoint = Point3(x: x, y: 0.45, z: 0)
+        let leanRadians = lean * .pi / 180
+        for (side, offset) in [(0, -0.1), (1, 0.1)] {
+            let hip = Point3(x: offset, y: 0, z: 0)
+            let shoulder = Point3(x: offset * 2, y: -0.5 * cos(leanRadians), z: 0.5 * sin(leanRadians))
+            let kneePoint = Point3(x: offset, y: 0.45, z: 0)
             let elbowPoint = shoulder + Point3(x: 0, y: 0.3, z: 0)
             world[23 + side] = hip
             world[11 + side] = shoulder
@@ -49,24 +52,31 @@ enum SyntheticPose {
 
     /// `reps` squats at 30 frames a second, each `seconds` long, going from
     /// 170° down to `bottom` and back.
-    static func squats(reps: Int, bottom: Double = 85, seconds: Double = 2.4, start: TimeInterval = 1000, jitter: Double = 2, lean: Double = 10) -> [PoseFrame] {
+    static func squats(
+        reps: Int, bottom: Double = 85, seconds: Double = 2.4, start: TimeInterval = 1000, jitter: Double = 2,
+        lean: Double = 10
+    ) -> [PoseFrame] {
         var noise = Noise()
         var frames: [PoseFrame] = []
         // Half a second standing still first, for the body check.
         let fps = 30.0
         let still = Int(fps * 0.5)
-        for i in 0..<still { frames.append(frame(time: start + Double(i) / fps, knee: 170 + noise.next(jitter), lean: lean)) }
+        for index in 0..<still {
+            frames.append(frame(time: start + Double(index) / fps, knee: 170 + noise.next(jitter), lean: lean))
+        }
         let perRep = Int(fps * seconds)
         for rep in 0..<reps {
-            for i in 0..<perRep {
-                let phase = Double(i) / Double(perRep)
+            for index in 0..<perRep {
+                let phase = Double(index) / Double(perRep)
                 let knee = 170 - (170 - bottom) * (1 - cos(2 * .pi * phase)) / 2
-                let t = start + Double(still + rep * perRep + i) / fps
-                frames.append(frame(time: t, knee: knee + noise.next(jitter), lean: lean))
+                let time = start + Double(still + rep * perRep + index) / fps
+                frames.append(frame(time: time, knee: knee + noise.next(jitter), lean: lean))
             }
         }
         let end = frames.last?.time ?? start
-        for i in 0..<still { frames.append(frame(time: end + Double(i + 1) / fps, knee: 170 + noise.next(jitter), lean: lean)) }
+        for index in 0..<still {
+            frames.append(frame(time: end + Double(index + 1) / fps, knee: 170 + noise.next(jitter), lean: lean))
+        }
         return frames
     }
 }
@@ -100,7 +110,9 @@ struct RepTests {
     @Test func countsSquatsThroughJitter() {
         var segmenter = RepSegmenter(minimumRange: 40)
         for frame in SyntheticPose.squats(reps: 8, jitter: 4) {
-            if let features = FeatureExtractor.features(frame), let angle = features.angle(.knee) { _ = segmenter.add(time: frame.time, angle: angle) }
+            if let features = FeatureExtractor.features(frame), let angle = features.angle(.knee) {
+                _ = segmenter.add(time: frame.time, angle: angle)
+            }
         }
         #expect(segmenter.validated().count == 8)
     }
@@ -108,14 +120,16 @@ struct RepTests {
     @Test func jitterAloneIsNoRep() {
         var segmenter = RepSegmenter(minimumRange: 40)
         var noise = SyntheticPose.Noise()
-        for i in 0..<600 { _ = segmenter.add(time: Double(i) / 30, angle: 170 + noise.next(8)) }
+        for index in 0..<600 { _ = segmenter.add(time: Double(index) / 30, angle: 170 + noise.next(8)) }
         #expect(segmenter.validated().isEmpty)
     }
 
     @Test func shallowMovementIsNoRep() {
         var segmenter = RepSegmenter(minimumRange: 40)
         for frame in SyntheticPose.squats(reps: 5, bottom: 150) {
-            if let angle = FeatureExtractor.features(frame)?.angle(.knee) { _ = segmenter.add(time: frame.time, angle: angle) }
+            if let angle = FeatureExtractor.features(frame)?.angle(.knee) {
+                _ = segmenter.add(time: frame.time, angle: angle)
+            }
         }
         #expect(segmenter.validated().isEmpty)
     }
@@ -149,9 +163,9 @@ struct SessionTests {
 
     @Test func noCountingBeforeTheBodyIsInView() {
         var session = DetectionSession(mode: .assisted, exerciseID: "back_squat", classifier: nil)
-        for i in 0..<20 { session.add(SyntheticPose.frame(time: Double(i), knee: 170, visible: false)) }
+        for second in 0..<20 { session.add(SyntheticPose.frame(time: Double(second), knee: 170, visible: false)) }
         #expect(session.phase == .lookingForBody)
-        for i in 0..<12 { session.add(SyntheticPose.frame(time: Double(20 + i), knee: 170)) }
+        for second in 0..<12 { session.add(SyntheticPose.frame(time: Double(20 + second), knee: 170)) }
         #expect(session.phase == .counting)
     }
 
@@ -173,8 +187,10 @@ struct SessionTests {
         var session = DetectionSession(mode: .assisted, exerciseID: "back_squat", classifier: nil)
         let frames = SyntheticPose.squats(reps: 3)
         frames.forEach { session.add($0) }
-        let motion = stride(from: frames[0].time, through: frames.last!.time, by: 0.02).map { t in
-            MotionSample(time: t, acceleration: Point3(x: 0, y: 0.3 * sin(2 * .pi * t / 2.4), z: 0), rotation: Point3(x: 0, y: 0, z: 0))
+        let motion = stride(from: frames[0].time, through: frames.last!.time, by: 0.02).map { time in
+            MotionSample(
+                time: time, acceleration: Point3(x: 0, y: 0.3 * sin(2 * .pi * time / 2.4), z: 0),
+                rotation: Point3(x: 0, y: 0, z: 0))
         }
         session.add(motion)
         let result = session.finish()
@@ -201,13 +217,13 @@ struct ClockTests {
     }
 }
 
-
 @Suite("Data collection")
 struct RecordingTests {
     @Test func windowsFromARecording() throws {
-        let frames = SyntheticPose.squats(reps: 4) // about 10.6 s
-        let recording = LabelledRecording(participantCode: "P-SYNTH", exerciseID: "back_squat", reps: 4, view: .side, consentDate: Date(),
-                                          isSynthetic: true, frames: frames, motion: [])
+        let frames = SyntheticPose.squats(reps: 4)  // about 10.6 s
+        let recording = LabelledRecording(
+            participantCode: "P-SYNTH", exerciseID: "back_squat", reps: 4, view: .side, consentDate: Date(),
+            isSynthetic: true, frames: frames, motion: [])
         let windows = recording.windows()
         #expect(windows.count == 6)
         #expect(windows.allSatisfy { $0.count == FeatureExtractor.featureNames.count })

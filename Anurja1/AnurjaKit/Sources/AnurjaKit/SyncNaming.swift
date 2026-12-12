@@ -11,14 +11,18 @@ public enum SyncRecordName {
     /// stays on this device only.
     public static func name(kind: StoreKind, key: String) -> String? {
         let encoded = Data(key.utf8).base64EncodedString()
-            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(
+                of: "=", with: "")
         let name = "\(kind.rawValue).\(encoded)"
         return name.utf8.count <= maximumLength ? name : nil
     }
 
     public static func parse(_ name: String) -> (kind: StoreKind, key: String)? {
-        guard let dot = name.firstIndex(of: "."), let kind = StoreKind(rawValue: String(name[..<dot])) else { return nil }
-        var encoded = String(name[name.index(after: dot)...]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        guard let dot = name.firstIndex(of: "."), let kind = StoreKind(rawValue: String(name[..<dot])) else {
+            return nil
+        }
+        var encoded = String(name[name.index(after: dot)...]).replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
         while encoded.count % 4 != 0 { encoded += "=" }
         guard let data = Data(base64Encoded: encoded), let key = String(data: data, encoding: .utf8) else { return nil }
         return (kind, key)

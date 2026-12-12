@@ -27,7 +27,9 @@ final class LiveWorkout: NSObject {
         configuration.activityType = activity
         configuration.locationType = .indoor
         do {
-            try await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned)])
+            try await store.requestAuthorization(
+                toShare: [HKObjectType.workoutType()],
+                read: [HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned)])
             let session = try HKWorkoutSession(healthStore: store, configuration: configuration)
             let builder = session.associatedWorkoutBuilder()
             builder.dataSource = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: configuration)
@@ -57,7 +59,9 @@ final class LiveWorkout: NSObject {
         isRunning = false
         self.session = nil
         self.builder = nil
-        return SessionVitals(start: started, end: ended, heartRate: points, activeEnergyKilocalories: activeEnergy > 0 ? activeEnergy : nil)
+        return SessionVitals(
+            start: started, end: ended, heartRate: points,
+            activeEnergyKilocalories: activeEnergy > 0 ? activeEnergy : nil)
     }
 
     fileprivate func collected(heartRate: Double?, at date: Date, energy: Double?) {
@@ -70,13 +74,18 @@ final class LiveWorkout: NSObject {
 }
 
 extension LiveWorkout: HKLiveWorkoutBuilderDelegate {
-    nonisolated func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
+    nonisolated func workoutBuilder(
+        _ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>
+    ) {
         let heartRateType = HKQuantityType(.heartRate)
         let energyType = HKQuantityType(.activeEnergyBurned)
-        let bpm = collectedTypes.contains(heartRateType)
-            ? workoutBuilder.statistics(for: heartRateType)?.mostRecentQuantity()?.doubleValue(for: .count().unitDivided(by: .minute()))
+        let bpm =
+            collectedTypes.contains(heartRateType)
+            ? workoutBuilder.statistics(for: heartRateType)?.mostRecentQuantity()?.doubleValue(
+                for: .count().unitDivided(by: .minute()))
             : nil
-        let energy = collectedTypes.contains(energyType)
+        let energy =
+            collectedTypes.contains(energyType)
             ? workoutBuilder.statistics(for: energyType)?.sumQuantity()?.doubleValue(for: .kilocalorie())
             : nil
         let now = Date()

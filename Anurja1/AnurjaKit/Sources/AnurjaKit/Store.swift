@@ -59,18 +59,22 @@ public final class SwiftDataStore: WorkoutRepository, ProfileStore, NutritionRep
             let folder = URL.applicationSupportDirectory.appending(path: "Anurja", directoryHint: .isDirectory)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             #if os(iOS) || os(watchOS)
-            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: folder.path)
+            try FileManager.default.setAttributes(
+                [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: folder.path)
             #endif
             configuration = ModelConfiguration(url: folder.appending(path: "Anurja.store"), cloudKitDatabase: .none)
         }
-        container = try ModelContainer(for: Schema(versionedSchema: AnurjaSchemaV1.self), migrationPlan: AnurjaMigrationPlan.self, configurations: configuration)
+        container = try ModelContainer(
+            for: Schema(versionedSchema: AnurjaSchemaV1.self), migrationPlan: AnurjaMigrationPlan.self,
+            configurations: configuration)
     }
 
     // MARK: Generic
 
     private func items(_ kind: Kind) -> [StoredItem] {
         let raw = kind.rawValue
-        let descriptor = FetchDescriptor<StoredItem>(predicate: #Predicate { $0.kind == raw }, sortBy: [SortDescriptor(\.date, order: .reverse)])
+        let descriptor = FetchDescriptor<StoredItem>(
+            predicate: #Predicate { $0.kind == raw }, sortBy: [SortDescriptor(\.date, order: .reverse)])
         return (try? context.fetch(descriptor)) ?? []
     }
 
@@ -113,13 +117,17 @@ public final class SwiftDataStore: WorkoutRepository, ProfileStore, NutritionRep
 
     /// Everything stored, for the export-my-data file (spec 10.4, 13).
     public func exportAll() -> [String: [Data]] {
-        Dictionary(grouping: (try? context.fetch(FetchDescriptor<StoredItem>())) ?? []) { $0.kind }.mapValues { $0.map(\.payload) }
+        Dictionary(grouping: (try? context.fetch(FetchDescriptor<StoredItem>())) ?? []) { $0.kind }.mapValues {
+            $0.map(\.payload)
+        }
     }
 
     // MARK: WorkoutRepository
 
     public func workouts() -> [Workout] { values(.workout, as: Workout.self) }
-    public func save(_ workout: Workout) { put(workout, kind: .workout, key: workout.id.uuidString, date: workout.start) }
+    public func save(_ workout: Workout) {
+        put(workout, kind: .workout, key: workout.id.uuidString, date: workout.start)
+    }
     public func delete(id: UUID) { remove(.workout, key: id.uuidString) }
 
     public func deleteAllWorkouts() { removeAll([.workout]) }

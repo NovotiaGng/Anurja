@@ -1,0 +1,71 @@
+line_length:
+  warning: 120
+  error: 120
+
+force_cast: error
+force_try: error
+trailing_whitespace: error
+
+opt_in_rules:
+  - colon
+  - comma
+  - comment_spacing
+  - control_statement
+  - cyclomatic_complexity
+  - duplicate_conditions
+  - duplicate_enum_cases
+  - duplicate_imports
+  - duplicated_key_in_dictionary_literal
+  - dynamic_inline
+  - empty_parentheses_with_trailing_closure
+  - force_try
+  - function_body_length
+  - function_name_whitespace
+  - function_parameter_count
+  - identifier_name
+  - invalid_swiftlint_command
+  - large_tuple
+  - leading_whitespace
+  - line_length
+  - mark
+  - multiple_closures_with_trailing_closure
+  - nesting
+  - opening_brace
+  - shorthand_operator
+  - statement_position
+  - switch_case_alignment
+  - syntactic_sugar
+  - trailing_comma
+  - trailing_newline
+  - trailing_semicolon
+  - trailing_whitespace
+  - type_body_length
+  - type_name
+  - unavailable_condition
+  - unneeded_break_in_switch
+  - unused_closure_parameter
+  - unused_enumerated
+  - unused_optional_binding
+  - vertical_whitespace
+  - force_cast
+  - for_where
+  - file_length
+
+file_length:
+  warning: 400
+  error: 500
+
+type_body_length:
+  warning: 250
+  error: 350
+
+excluded:
+  - Anurja/Assets.xcassets
+  - AnurjaWatch/Assets.xcassets
+  # Third-party code installed by CocoaPods, and SwiftPM build folders.
+  - Pods
+  - AnurjaKit/.build
+  - Tools/AnurjaModelTrainer/.build
+
+disabled_rules:
+  - todo

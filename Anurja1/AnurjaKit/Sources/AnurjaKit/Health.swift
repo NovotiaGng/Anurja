@@ -25,7 +25,9 @@ public enum VitalKind: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 
     /// Shown as trends against the person's own baseline (spec 4.1, 7.2).
-    public static let trendKinds: [VitalKind] = [.restingHeartRate, .heartRateVariability, .sleep, .bloodPressureSystolic, .bloodGlucose, .bodyWeight]
+    public static let trendKinds: [VitalKind] = [
+        .restingHeartRate, .heartRateVariability, .sleep, .bloodPressureSystolic, .bloodGlucose, .bodyWeight
+    ]
 }
 
 public struct VitalSample: Codable, Hashable, Identifiable, Sendable {
@@ -37,7 +39,9 @@ public struct VitalSample: Codable, Hashable, Identifiable, Sendable {
     /// Gaps, poor wear time or motion artefacts (spec 9.3).
     public var isLowQuality: Bool
 
-    public init(id: UUID = UUID(), kind: VitalKind, value: Double, date: Date, sourceID: String, isLowQuality: Bool = false) {
+    public init(
+        id: UUID = UUID(), kind: VitalKind, value: Double, date: Date, sourceID: String, isLowQuality: Bool = false
+    ) {
         self.id = id
         self.kind = kind
         self.value = value
@@ -129,7 +133,10 @@ public struct ReadinessSnapshot: Codable, Hashable, Sendable {
     public let lowQualityInputs: [ReadinessInput]
     public var coachOverride: ReadinessBand?
 
-    public init(date: Date, score: Int, drivers: [ReadinessDriver], missingInputs: [ReadinessInput] = [], lowQualityInputs: [ReadinessInput] = [], coachOverride: ReadinessBand? = nil) {
+    public init(
+        date: Date, score: Int, drivers: [ReadinessDriver], missingInputs: [ReadinessInput] = [],
+        lowQualityInputs: [ReadinessInput] = [], coachOverride: ReadinessBand? = nil
+    ) {
         self.date = date
         self.score = max(0, min(100, score))
         self.drivers = drivers
@@ -156,7 +163,10 @@ public struct FoodItem: Codable, Hashable, Identifiable, Sendable {
     public let allergens: [String]
     public let keywords: [String]
 
-    public init(id: String, name: String, category: String, serving: String, carbs: Double, fiber: Double, protein: Double, fat: Double, kcal: Double, allergens: [String], keywords: [String]) {
+    public init(
+        id: String, name: String, category: String, serving: String, carbs: Double, fiber: Double, protein: Double,
+        fat: Double, kcal: Double, allergens: [String], keywords: [String]
+    ) {
         self.id = id
         self.name = name
         self.category = category
@@ -189,7 +199,10 @@ public struct MealEntry: Codable, Hashable, Identifiable, Sendable {
     public var carbs: Double
     public var fat: Double
 
-    public init(id: UUID = UUID(), date: Date, slot: MealSlot, foodID: String? = nil, name: String, servings: Double = 1, kcal: Double, protein: Double, carbs: Double, fat: Double) {
+    public init(
+        id: UUID = UUID(), date: Date, slot: MealSlot, foodID: String? = nil, name: String, servings: Double = 1,
+        kcal: Double, protein: Double, carbs: Double, fat: Double
+    ) {
         self.id = id
         self.date = date
         self.slot = slot
@@ -203,7 +216,9 @@ public struct MealEntry: Codable, Hashable, Identifiable, Sendable {
     }
 
     public init(food: FoodItem, servings: Double, slot: MealSlot, date: Date) {
-        self.init(date: date, slot: slot, foodID: food.id, name: food.name, servings: servings, kcal: food.kcal * servings, protein: food.protein * servings, carbs: food.carbs * servings, fat: food.fat * servings)
+        self.init(
+            date: date, slot: slot, foodID: food.id, name: food.name, servings: servings, kcal: food.kcal * servings,
+            protein: food.protein * servings, carbs: food.carbs * servings, fat: food.fat * servings)
     }
 }
 
@@ -230,6 +245,14 @@ public struct NutritionTargets: Hashable, Sendable {
     /// (spec 7.4, "Healthy nutrition guardrails").
     public static let minimumKcal = 1500
 
+    static func proteinPerKg(_ profile: UserProfile) -> ClosedRange<Double> {
+        switch profile.goal {
+        case .buildMuscle, .getStronger, .loseFat: 1.6...2.2
+        case .improveStamina: 1.2...1.6
+        default: profile.mode == .athlete ? 1.4...2.0 : 1.0...1.2
+        }
+    }
+
     public init(profile: UserProfile) {
         let weight = profile.weightKg
         waterMillilitres = weight.map { max(2000, Int(($0 * 35 / 250).rounded()) * 250) } ?? 2000
@@ -238,11 +261,7 @@ public struct NutritionTargets: Hashable, Sendable {
             proteinGrams = nil
             return
         }
-        let gramsPerKg: ClosedRange<Double> = switch profile.goal {
-        case .buildMuscle, .getStronger, .loseFat: 1.6...2.2
-        case .improveStamina: 1.2...1.6
-        default: profile.mode == .athlete ? 1.4...2.0 : 1.0...1.2
-        }
+        let gramsPerKg = Self.proteinPerKg(profile)
         proteinGrams = Int((weight * gramsPerKg.lowerBound).rounded())...Int((weight * gramsPerKg.upperBound).rounded())
         guard let height = profile.heightCm, let age = profile.age() else {
             kcal = nil
@@ -250,18 +269,20 @@ public struct NutritionTargets: Hashable, Sendable {
         }
         // Mifflin-St Jeor resting energy; "not said" uses the midpoint.
         let base = 10 * weight + 6.25 * height - 5 * Double(age)
-        let resting: Double = switch profile.sex {
-        case .male: base + 5
-        case .female: base - 161
-        case .notSaid: base - 78
-        }
+        let resting: Double =
+            switch profile.sex {
+            case .male: base + 5
+            case .female: base - 161
+            case .notSaid: base - 78
+            }
         let activity = 1.2 + 0.075 * Double(min(7, max(0, profile.daysPerWeek)))
         let maintenance = resting * activity
-        let (low, high): (Double, Double) = switch profile.goal {
-        case .loseFat: (maintenance * 0.80, maintenance * 0.90)
-        case .buildMuscle: (maintenance * 1.05, maintenance * 1.10)
-        default: (maintenance * 0.95, maintenance * 1.05)
-        }
+        let (low, high): (Double, Double) =
+            switch profile.goal {
+            case .loseFat: (maintenance * 0.80, maintenance * 0.90)
+            case .buildMuscle: (maintenance * 1.05, maintenance * 1.10)
+            default: (maintenance * 0.95, maintenance * 1.05)
+            }
         let lower = max(Self.minimumKcal, Int((low / 50).rounded()) * 50)
         kcal = lower...max(lower, Int((high / 50).rounded()) * 50)
     }

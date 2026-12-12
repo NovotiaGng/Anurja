@@ -14,12 +14,12 @@ public enum BluetoothMeasurement {
     public static let indoorBikeData = "2AD2"
     public static let treadmillData = "2ACD"
 
-    private static func uint16(_ bytes: [UInt8], _ at: Int) -> Int? {
-        at + 1 < bytes.count ? Int(bytes[at]) | Int(bytes[at + 1]) << 8 : nil
+    private static func uint16(_ bytes: [UInt8], _ offset: Int) -> Int? {
+        offset + 1 < bytes.count ? Int(bytes[offset]) | Int(bytes[offset + 1]) << 8 : nil
     }
 
-    private static func int16(_ bytes: [UInt8], _ at: Int) -> Int? {
-        uint16(bytes, at).map { Int(Int16(truncatingIfNeeded: $0)) }
+    private static func int16(_ bytes: [UInt8], _ offset: Int) -> Int? {
+        uint16(bytes, offset).map { Int(Int16(truncatingIfNeeded: $0)) }
     }
 
     /// Heart Rate Measurement (0x2A37): flags bit 0 says whether the value
@@ -56,15 +56,19 @@ public enum BluetoothMeasurement {
         guard let flags = uint16(bytes, 0) else { return nil }
         var index = 2
         var reading = MachineReading()
-        if flags & (1 << 0) == 0 { reading.speedKilometresPerHour = uint16(bytes, index).map { Double($0) / 100 }; index += 2 }
-        if flags & (1 << 1) != 0 { index += 2 }                         // average speed
+        if flags & (1 << 0) == 0 {
+            reading.speedKilometresPerHour = uint16(bytes, index).map { Double($0) / 100 }; index += 2
+        }
+        if flags & (1 << 1) != 0 { index += 2 }  // average speed
         if flags & (1 << 2) != 0 { reading.cadencePerMinute = uint16(bytes, index).map { Double($0) / 2 }; index += 2 }
-        if flags & (1 << 3) != 0 { index += 2 }                         // average cadence
-        if flags & (1 << 4) != 0 {                                      // total distance, 24-bit
-            if index + 2 < bytes.count { reading.distanceMetres = Int(bytes[index]) | Int(bytes[index + 1]) << 8 | Int(bytes[index + 2]) << 16 }
+        if flags & (1 << 3) != 0 { index += 2 }  // average cadence
+        if flags & (1 << 4) != 0 {  // total distance, 24-bit
+            if index + 2 < bytes.count {
+                reading.distanceMetres = Int(bytes[index]) | Int(bytes[index + 1]) << 8 | Int(bytes[index + 2]) << 16
+            }
             index += 3
         }
-        if flags & (1 << 5) != 0 { index += 2 }                         // resistance level
+        if flags & (1 << 5) != 0 { index += 2 }  // resistance level
         if flags & (1 << 6) != 0 { reading.powerWatts = int16(bytes, index); index += 2 }
         return reading
     }
@@ -76,7 +80,9 @@ public enum BluetoothMeasurement {
         guard let flags = uint16(bytes, 0) else { return nil }
         var index = 2
         var reading = MachineReading()
-        if flags & (1 << 0) == 0 { reading.speedKilometresPerHour = uint16(bytes, index).map { Double($0) / 100 }; index += 2 }
+        if flags & (1 << 0) == 0 {
+            reading.speedKilometresPerHour = uint16(bytes, index).map { Double($0) / 100 }; index += 2
+        }
         if flags & (1 << 1) != 0 { index += 2 }
         if flags & (1 << 2) != 0, index + 2 < bytes.count {
             reading.distanceMetres = Int(bytes[index]) | Int(bytes[index + 1]) << 8 | Int(bytes[index + 2]) << 16

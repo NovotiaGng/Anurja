@@ -52,8 +52,12 @@ struct GlanceWidgetView: View {
         switch family {
         case .accessoryCircular:
             if let score = snapshot?.readinessScore {
-                Gauge(value: Double(score), in: 0...100) { Text("Ready") } currentValueLabel: { Text("\(score)") }
-                    .gaugeStyle(.accessoryCircular)
+                Gauge(value: Double(score), in: 0...100) {
+                    Text("Ready")
+                } currentValueLabel: {
+                    Text("\(score)")
+                }
+                .gaugeStyle(.accessoryCircular)
             } else {
                 Image(systemName: "figure.run").font(.title2).accessibilityLabel(Text("Anurja"))
             }
@@ -67,16 +71,23 @@ struct GlanceWidgetView: View {
             }
         case .accessoryRectangular:
             VStack(alignment: .leading) {
-                Text(snapshot?.readinessScore.map { String(localized: "Readiness \($0)") } ?? String(localized: "Readiness not set"))
-                    .font(.headline)
-                Text(snapshot?.nextSessionName.map { String(localized: "Next: \($0)") } ?? String(localized: "No session planned"))
-                    .font(.caption)
+                Text(
+                    snapshot?.readinessScore.map { String(localized: "Readiness \($0)") }
+                        ?? String(localized: "Readiness not set")
+                )
+                .font(.headline)
+                Text(
+                    snapshot?.nextSessionName.map { String(localized: "Next: \($0)") }
+                        ?? String(localized: "No session planned")
+                )
+                .font(.caption)
             }
         default:
             VStack(alignment: .leading, spacing: 6) {
                 Text("Readiness").font(.caption).foregroundStyle(Color.muted)
                 if let score = snapshot?.readinessScore {
-                    Text("\(score)").font(.system(size: 40, weight: .bold, design: .rounded)).foregroundStyle(Color.terracottaText)
+                    Text("\(score)").font(.system(size: 40, weight: .bold, design: .rounded)).foregroundStyle(
+                        Color.terracottaText)
                 } else {
                     Text("Not yet").font(.title3.bold()).foregroundStyle(Color.ink)
                 }
@@ -90,7 +101,10 @@ struct GlanceWidgetView: View {
                     Text("Open Anurja to plan your week.").font(.caption).foregroundStyle(Color.muted)
                 }
                 if family == .systemMedium, let snapshot, snapshot.waterTarget > 0 {
-                    ProgressView(value: Double(min(snapshot.waterMillilitres, snapshot.waterTarget)), total: Double(snapshot.waterTarget)) {
+                    ProgressView(
+                        value: Double(min(snapshot.waterMillilitres, snapshot.waterTarget)),
+                        total: Double(snapshot.waterTarget)
+                    ) {
                         Text("Water \(snapshot.waterMillilitres) of \(snapshot.waterTarget) ml").font(.caption)
                     }
                     .tint(Color.forest)
@@ -124,7 +138,8 @@ struct WorkoutLiveActivityWidget: Widget {
                     Label(context.attributes.title, systemImage: "figure.strengthtraining.traditional").font(.headline)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(timerInterval: context.attributes.startDate...Date.distantFuture, countsDown: false).monospacedDigit().frame(maxWidth: 80)
+                    Text(timerInterval: context.attributes.startDate...Date.distantFuture, countsDown: false)
+                        .monospacedDigit().frame(maxWidth: 80)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     Text(context.state.detail)
@@ -132,7 +147,8 @@ struct WorkoutLiveActivityWidget: Widget {
             } compactLeading: {
                 Image(systemName: "figure.strengthtraining.traditional")
             } compactTrailing: {
-                Text(timerInterval: context.attributes.startDate...Date.distantFuture, countsDown: false).monospacedDigit().frame(maxWidth: 48)
+                Text(timerInterval: context.attributes.startDate...Date.distantFuture, countsDown: false)
+                    .monospacedDigit().frame(maxWidth: 48)
             } minimal: {
                 Image(systemName: "figure.strengthtraining.traditional")
             }
@@ -152,13 +168,21 @@ struct AnurjaWidgetBundle: WidgetBundle {
 #Preview("Small (sample)", as: .systemSmall) {
     ReadinessWidget()
 } timeline: {
-    GlanceEntry(date: Date(), snapshot: GlanceSnapshot(readinessScore: 74, readinessBand: .green, nextSessionName: "Full body A", nextSessionDate: Date(), waterMillilitres: 750, waterTarget: 2500))
+    GlanceEntry(
+        date: Date(),
+        snapshot: GlanceSnapshot(
+            readinessScore: 74, readinessBand: .green, nextSessionName: "Full body A", nextSessionDate: Date(),
+            waterMillilitres: 750, waterTarget: 2500))
     GlanceEntry(date: Date(), snapshot: nil)
 }
 
 #Preview("Rectangular (sample)", as: .accessoryRectangular) {
     ReadinessWidget()
 } timeline: {
-    GlanceEntry(date: Date(), snapshot: GlanceSnapshot(readinessScore: 52, readinessBand: .amber, nextSessionName: "Upper 1", nextSessionDate: Date(), waterMillilitres: 0, waterTarget: 2500))
+    GlanceEntry(
+        date: Date(),
+        snapshot: GlanceSnapshot(
+            readinessScore: 52, readinessBand: .amber, nextSessionName: "Upper 1", nextSessionDate: Date(),
+            waterMillilitres: 0, waterTarget: 2500))
 }
 #endif
