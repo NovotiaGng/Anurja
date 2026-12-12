@@ -10,7 +10,7 @@ struct DetectionHomeView: View {
             Section {
                 Text("Prop your phone up, step back, and Anurja counts your reps from your body's movement. Everything runs on your device.")
                 if model.services.detection.availability == .unavailable {
-                    Label("Camera rep counting is not available in this version. You can still log every set by hand.", systemImage: "info.circle")
+                    Label("Camera rep counting is not available on this device. You can still log every set by hand.", systemImage: "info.circle")
                         .foregroundStyle(Color.muted)
                 }
             }
@@ -27,7 +27,8 @@ struct DetectionHomeView: View {
                 }
             }
             Section("Privacy") {
-                NavigationLink { ClipConsentView() } label: { Label("Saving clips for your coach", systemImage: "video.badge.checkmark") }
+                NavigationLink { ClipConsentView() } label: { Label("Camera and video", systemImage: "video.badge.checkmark") }
+                NavigationLink { DataCollectionView() } label: { Label("Data collection for model training", systemImage: "list.bullet.clipboard") }
             }
         }
         .navigationTitle("Camera rep counting")
@@ -110,9 +111,9 @@ struct LiveDetectionView: View {
                 switch detection.availability {
                 case .unavailable:
                     ContentUnavailableView {
-                        Label("Camera counting isn't available yet", systemImage: "camera.badge.ellipsis")
+                        Label("Camera counting isn't available", systemImage: "camera.badge.ellipsis")
                     } description: {
-                        Text("Count your reps and log the set by hand. Camera counting arrives in a coming update.")
+                        Text("This device has no camera Anurja can use for counting. Count your reps and log the set by hand.")
                     } actions: {
                         Button("Log by hand") {
                             detected = DetectedSet(exerciseID: exerciseID, reps: 0, confidence: 0, source: .manual)
@@ -149,14 +150,19 @@ struct LiveDetectionView: View {
 
     private var liveView: some View {
         VStack(spacing: 14) {
-            Picker("Mode", selection: $mode) {
-                Text(DetectionMode.auto.label).tag(DetectionMode.auto)
-                Text(DetectionMode.assisted.label).tag(DetectionMode.assisted)
+            if detection.canDetectExercise {
+                Picker("Mode", selection: $mode) {
+                    Text(DetectionMode.auto.label).tag(DetectionMode.auto)
+                    Text(DetectionMode.assisted.label).tag(DetectionMode.assisted)
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
             Text(mode.summary).font(.footnote).foregroundStyle(Color.muted)
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 20).fill(Color.black)
+                if let camera = detection as? CameraDetection, detection.isCameraInUse {
+                    CameraPreview(session: camera.capture).clipShape(RoundedRectangle(cornerRadius: 20))
+                }
                 PoseOverlay(landmarks: detection.landmarks)
                 if detection.isCameraInUse {
                     CameraInUseBadge().padding(10)
@@ -263,11 +269,24 @@ struct SetConfirmationView: View {
                     Stepper(value: $reps, in: 0...200) { Text("\(reps) reps") }
                     Stepper(value: $load, in: 0...500, step: 2.5) { Text("\(load.formatted()) kg") }
                 }
-                if let note = detected.rangeOfMotionNote {
-                    Section("Range of motion") { Text(note) }
+                if detected.rangeOfMotionDegrees != nil || detected.tempoDownSeconds != nil {
+                    Section("How it moved") {
+                        if let range = detected.rangeOfMotionDegrees {
+                            LabeledContent("Range of motion", value: "\(Int(range))°")
+                        }
+                        if let down = detected.tempoDownSeconds, let up = detected.tempoUpSeconds {
+                            LabeledContent("Tempo", value: String(localized: "\(down.formatted()) s lowering, \(up.formatted()) s lifting"))
+                        }
+                    }
                 }
-                if !detected.formCues.isEmpty {
-                    Section("Form cues") { ForEach(detected.formCues, id: \.self) { Text($0) } }
+                if !detected.cues.isEmpty {
+                    Section {
+                        ForEach(detected.cues, id: \.self) { Text($0.text) }
+                    } header: {
+                        Text("Form cues")
+                    } footer: {
+                        Text("Guidance from the camera, which can be wrong. It is not a medical judgement.")
+                    }
                 }
             }
             .navigationTitle("Check your set")
@@ -298,29 +317,14 @@ struct SetConfirmationView: View {
 
 /// Separate consent before any detection video is saved (spec 8.6, 13).
 struct ClipConsentView: View {
-    @Environment(AppModel.self) private var model
-
     var body: some View {
         Form {
             Section {
-                Text("Anurja never saves camera video unless you turn this on. When it is on, a short clip of each detected set is kept so your coach can review your form. Clips are deleted after 30 days, or when you turn this off.")
-            }
-            if let profile = model.profile {
-                Section {
-                    Toggle("Save clips for coach review", isOn: Binding(get: { profile.savesDetectionClips }, set: { value in
-                        var updated = profile
-                        updated.savesDetectionClips = value
-                        model.save(updated)
-                    }))
-                    .disabled(profile.isMinor && profile.parentalConsent == nil)
-                } footer: {
-                    if profile.isMinor {
-                        Text(profile.parentalConsent == nil ? "A parent or guardian must consent before clips can be saved." : "Your parent or guardian has consented.")
-                    }
-                }
+                Text("Anurja does not save camera video. Each frame is read on your device to find your body's position and then let go. Only the results are kept: the exercise, reps, tempo, range of motion and form cues.")
+                Text("Saving clips for coach review is not part of this version. If it is added, it will be off until you turn it on, and a parent or guardian will need to agree for anyone under 18.")
             }
         }
-        .navigationTitle("Saving clips")
+        .navigationTitle("Camera and video")
     }
 }
 
@@ -334,7 +338,7 @@ struct ClipConsentView: View {
 }
 
 #Preview("Set confirmation (sample)") {
-    SetConfirmationView(detected: DetectedSet(exerciseID: "back_squat", reps: 8, confidence: 0.52, source: .camera, formCues: ["Sample cue: knees track over toes"])) { _ in }
+    SetConfirmationView(detected: DetectedSet(exerciseID: "back_squat", reps: 8, confidence: 0.52, source: .camera, rangeOfMotionDegrees: 72, cues: [.depth])) { _ in }
         .environment(AppModel.preview())
 }
 

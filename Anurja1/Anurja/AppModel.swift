@@ -66,6 +66,7 @@ extension Services {
         services.readiness = EngineReadinessProvider(health: health, workouts: services.workouts, nutrition: services.nutrition, profiles: profiles,
                                                      home: services.home) { (AppSettings.sleepRoomID, AppSettings.heatLimits) }
         services.companion = PhoneWatchLink()
+        services.detection = CameraDetection(estimator: makePoseEstimator(), classifier: CoreMLExerciseClassifier(), companion: services.companion)
         return services
     }
 }
@@ -390,6 +391,7 @@ final class AppModel {
         services.workouts.deleteAllWorkouts()
         services.nutrition.deleteAllNutrition()
         services.profiles.clear()
+        RecordingStore.deleteAll()
         services.notifications.cancelAll()
         let sync = services.sync
         Task { await sync.deleteAllCloudData() }

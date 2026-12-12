@@ -14,6 +14,7 @@ final class WatchModel {
     private let link: any WatchCompanionLink
     private let health: any HealthDataProvider
     private let store: any GlanceStore
+    private var motion: MotionStreamer?
 
     init(link: (any WatchCompanionLink)? = nil, health: any HealthDataProvider = HealthKitProvider(), store: any GlanceStore = AppGroupGlanceStore()) {
         let link = link ?? WatchPhoneLink()
@@ -26,6 +27,16 @@ final class WatchModel {
             self?.session = session
             self?.store.save(snapshot)
             WidgetCenter.shared.reloadAllTimelines()
+        }
+        link.onMotionStreamRequest = { [weak self] on in
+            guard let self else { return }
+            if on {
+                let streamer = self.motion ?? MotionStreamer { [weak self] samples in self?.link.send(samples) }
+                self.motion = streamer
+                streamer.start()
+            } else {
+                self.motion?.stop()
+            }
         }
         link.activate()
     }

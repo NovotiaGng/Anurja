@@ -313,16 +313,17 @@ public struct DetectedSet: Codable, Hashable, Sendable {
     public var source: RecordingSource
     public var tempoDownSeconds: Double?
     public var tempoUpSeconds: Double?
-    public var rangeOfMotionNote: String?
-    public var formCues: [String]
+    /// Average change in the counted joint's angle per rep.
+    public var rangeOfMotionDegrees: Double?
+    public var cues: [FormCue]
 
-    public init(exerciseID: String, reps: Int, confidence: Double, source: RecordingSource, rangeOfMotionNote: String? = nil, formCues: [String] = []) {
+    public init(exerciseID: String, reps: Int, confidence: Double, source: RecordingSource, rangeOfMotionDegrees: Double? = nil, cues: [FormCue] = []) {
         self.exerciseID = exerciseID
         self.reps = reps
         self.confidence = confidence
         self.source = source
-        self.rangeOfMotionNote = rangeOfMotionNote
-        self.formCues = formCues
+        self.rangeOfMotionDegrees = rangeOfMotionDegrees
+        self.cues = cues
     }
 }
 

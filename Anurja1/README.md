@@ -53,6 +53,18 @@ Run the package tests with `swift test` in `AnurjaKit/`. `project.yml` describes
 | iCloud and coach sharing | CKSyncEngine on the private database; one CKShare zone per coach with a filtered summary; Sign in with Apple | `Anurja/CloudSync.swift` |
 | Home, NFC, QR, Bluetooth | HomeKit rooms, sensors and scenes; NDEF tags; VisionKit QR; Bluetooth heart rate | `Anurja/Hardware.swift` |
 | Notifications | Local, with quiet hours | `Anurja/LocalNotifications.swift` |
+| Exercise detection | Joint angles, rep counting, form cues and clock alignment in pure Swift; camera capture; MediaPipe pose (once the pod is installed); watch motion streaming; data collection mode | `AnurjaKit/Detection.swift`, `Anurja/CameraDetection.swift`, `Anurja/MediaPipePose.swift`, `AnurjaWatch/MotionStreamer.swift`, `Anurja/DataCollection.swift` |
+
+## Model training
+
+`Tools/AnurjaModelTrainer` is a macOS command-line tool that trains the exercise classifier from recordings exported by the app's data collection mode:
+
+```
+cd Tools/AnurjaModelTrainer
+swift run AnurjaModelTrainer train --data <recordings folder> --output <folder> --version 1.0
+```
+
+It writes `AnurjaExerciseClassifier.mlmodel` and `MODEL_CARD.md` with the leave-one-person-out results. Add the model to the Anurja target to turn on auto mode. `swift run AnurjaModelTrainer synthesize --output <folder>` makes synthetic recordings for testing the pipeline; a model trained on them is marked not for release. Run its tests with `swift test` in that folder.
 
 Debug builds accept `-AnurjaInMemoryStore` to start from an empty store without iCloud (the UI tests use it).
 
@@ -76,7 +88,7 @@ Set a Development Team on all four targets before running on a device. Enable th
 
 ## Limitations
 
-- Camera exercise detection arrives in Phase 6.
+- Camera counting needs the MediaPipeTasksVision pod and `pose_landmarker_lite.task`, which are not installed yet. Auto mode needs a model trained on real recordings.
 - Watch brand accounts, aggregators and file import (FIT, GPX, TCX) are not available. Bluetooth fitness machines (FTMS) and power meters have tested decoders but are not connected yet.
 - Workouts start on the iPhone; the watch joins them.
 - Strings added in Phase 4 are in English; Hindi and Tamil fall back to English until translated in `Shared/Localizable.xcstrings`.

@@ -114,6 +114,8 @@ public protocol SquadService: AnyObject {
 @MainActor
 public protocol ExerciseDetectionService: AnyObject {
     var availability: DetectionAvailability { get }
+    /// Auto mode can name the exercise (a trained model is present).
+    var canDetectExercise: Bool { get }
     var state: DetectionState { get }
     /// True whenever the camera is running; the screen shows an indicator.
     var isCameraInUse: Bool { get }
@@ -180,8 +182,14 @@ public protocol CompanionLink: AnyObject {
     var onLoggedSet: ((LoggedSet) -> Void)? { get set }
     /// Heart rate and energy from the watch's live workout session.
     var onVitals: ((SessionVitals) -> Void)? { get set }
+    /// Watch motion during a detection set, already on the phone's clock.
+    var onMotion: (([MotionSample]) -> Void)? { get set }
+    /// The watch app is open and can stream right now.
+    var isWatchReachable: Bool { get }
     func activate()
     func send(_ snapshot: GlanceSnapshot, todaySession: ProgramSession?)
+    func startMotionStream()
+    func stopMotionStream()
 }
 
 /// The watch side of the phone link: receives the glance and today's session,
@@ -189,9 +197,13 @@ public protocol CompanionLink: AnyObject {
 @MainActor
 public protocol WatchCompanionLink: AnyObject {
     var onGlance: ((GlanceSnapshot, ProgramSession?) -> Void)? { get set }
+    /// The phone asks the watch to start (true) or stop streaming motion.
+    var onMotionStreamRequest: ((Bool) -> Void)? { get set }
     func activate()
     func send(_ set: LoggedSet)
     func send(_ vitals: SessionVitals)
+    /// Motion samples with watch-clock times; the phone corrects them.
+    func send(_ motion: [MotionSample])
 }
 
 public protocol GlanceStore: Sendable {
@@ -338,6 +350,7 @@ public final class UnavailableExerciseDetection: ExerciseDetectionService {
     public init() {}
 
     public var availability: DetectionAvailability { .unavailable }
+    public var canDetectExercise: Bool { false }
     public var state: DetectionState { .idle }
     public var isCameraInUse: Bool { false }
     public var landmarks: [PoseLandmark] { [] }
@@ -412,8 +425,12 @@ public final class UnconnectedCompanionLink: CompanionLink {
 
     public var onLoggedSet: ((LoggedSet) -> Void)?
     public var onVitals: ((SessionVitals) -> Void)?
+    public var onMotion: (([MotionSample]) -> Void)?
+    public var isWatchReachable: Bool { false }
     public func activate() {}
     public func send(_ snapshot: GlanceSnapshot, todaySession: ProgramSession?) {}
+    public func startMotionStream() {}
+    public func stopMotionStream() {}
 }
 
 @MainActor
@@ -421,9 +438,11 @@ public final class UnconnectedWatchLink: WatchCompanionLink {
     public init() {}
 
     public var onGlance: ((GlanceSnapshot, ProgramSession?) -> Void)?
+    public var onMotionStreamRequest: ((Bool) -> Void)?
     public func activate() {}
     public func send(_ set: LoggedSet) {}
     public func send(_ vitals: SessionVitals) {}
+    public func send(_ motion: [MotionSample]) {}
 }
 
 /// Shares the glance snapshot with widgets through the App Group.

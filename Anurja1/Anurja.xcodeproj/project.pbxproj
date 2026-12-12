@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B5B6001CDF74000023D22654 /* DataCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDF73000023D08D3B /* DataCollection.swift */; };
+		B5B6001CDF2E00002362497E /* MediaPipePose.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDF2D00002360B065 /* MediaPipePose.swift */; };
+		B5B6001CDF2C0000235F174C /* CameraDetection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDF2B0000235D7E33 /* CameraDetection.swift */; };
+		B5B6001CDEC5000022BA7E3D /* MotionStreamer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDEC4000022B8E524 /* MotionStreamer.swift */; };
 		B5B6001CDC7600001F0A0D86 /* Hardware.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDC7500001F08746D /* Hardware.swift */; };
 		B5B6001CDB6800001D5A9528 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDB6700001D58FC0F /* CloudSync.swift */; };
 		B5B6001CDB6600001D5762F6 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B6001CDB6500001D55C9DD /* Keychain.swift */; };
@@ -128,6 +132,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B5B6001CDF73000023D08D3B /* DataCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataCollection.swift; sourceTree = "<group>"; };
+		B5B6001CDF2D00002360B065 /* MediaPipePose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaPipePose.swift; sourceTree = "<group>"; };
+		B5B6001CDF2B0000235D7E33 /* CameraDetection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraDetection.swift; sourceTree = "<group>"; };
+		B5B6001CDEC4000022B8E524 /* MotionStreamer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionStreamer.swift; sourceTree = "<group>"; };
 		B5B6001CDC7500001F08746D /* Hardware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hardware.swift; sourceTree = "<group>"; };
 		B5B6001CDB6700001D58FC0F /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		B5B6001CDB6500001D55C9DD /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
@@ -207,6 +215,7 @@
 		1104A553757AC89D9EFCB87C /* AnurjaWatch */ = {
 			isa = PBXGroup;
 			children = (
+				B5B6001CDEC4000022B8E524 /* MotionStreamer.swift */,
 				B5B6001CD9DB00001AE02963 /* LiveWorkout.swift */,
 				2790943CE16FEC60B0C57995 /* AnurjaWatchApp.swift */,
 				24C544B4939976BBA753BBD1 /* Assets.xcassets */,
@@ -266,6 +275,9 @@
 		F42B398B88DB828389B418F8 /* Anurja */ = {
 			isa = PBXGroup;
 			children = (
+				B5B6001CDF73000023D08D3B /* DataCollection.swift */,
+				B5B6001CDF2D00002360B065 /* MediaPipePose.swift */,
+				B5B6001CDF2B0000235D7E33 /* CameraDetection.swift */,
 				B5B6001CDC7500001F08746D /* Hardware.swift */,
 				B5B6001CDB6700001D58FC0F /* CloudSync.swift */,
 				B5B6001CDB6500001D55C9DD /* Keychain.swift */,
@@ -519,6 +531,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B5B6001CDEC5000022BA7E3D /* MotionStreamer.swift in Sources */,
 				B5B6001CD9DC00001AE1C27C /* LiveWorkout.swift in Sources */,
 				B5B6001CD92D000019CA1A65 /* WatchLink.swift in Sources */,
 				B5B6001CD92A000019C54F1A /* HealthKitProvider.swift in Sources */,
@@ -542,6 +555,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B5B6001CDF74000023D22654 /* DataCollection.swift in Sources */,
+				B5B6001CDF2E00002362497E /* MediaPipePose.swift in Sources */,
+				B5B6001CDF2C0000235F174C /* CameraDetection.swift in Sources */,
 				B5B6001CDC7600001F0A0D86 /* Hardware.swift in Sources */,
 				B5B6001CDB6800001D5A9528 /* CloudSync.swift in Sources */,
 				B5B6001CDB6600001D5762F6 /* Keychain.swift in Sources */,

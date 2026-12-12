@@ -12,6 +12,10 @@ private enum LinkKey {
     static let session = "session"
     static let set = "set"
     static let vitals = "vitals"
+    static let motionStream = "motionStream"
+    static let ping = "ping"
+    static let received = "received"
+    static let replied = "replied"
 }
 
 #if os(iOS)
@@ -19,6 +23,58 @@ private enum LinkKey {
 final class PhoneWatchLink: NSObject, CompanionLink, WCSessionDelegate {
     var onLoggedSet: ((LoggedSet) -> Void)?
     var onVitals: ((SessionVitals) -> Void)?
+    var onMotion: (([MotionSample]) -> Void)?
+    private var clock = ClockOffset()
+    private var pinger: Task<Void, Never>?
+
+    var isWatchReachable: Bool { WCSession.isSupported() && WCSession.default.isReachable }
+
+    /// Live messages need the watch app open; sets and vitals use queued
+    /// transfers instead. The clock offset is measured at the start of the
+    /// stream and again every 10 seconds (spec 8.6 step 3).
+    func startMotionStream() {
+        guard isWatchReachable else { return }
+        WCSession.default.sendMessage([LinkKey.motionStream: true], replyHandler: nil)
+        pinger?.cancel()
+        pinger = Task { @MainActor in
+            while !Task.isCancelled {
+                for _ in 0..<5 { ping() }
+                try? await Task.sleep(for: .seconds(10))
+            }
+        }
+    }
+
+    func stopMotionStream() {
+        pinger?.cancel()
+        pinger = nil
+        guard isWatchReachable else { return }
+        WCSession.default.sendMessage([LinkKey.motionStream: false], replyHandler: nil)
+    }
+
+    private func ping() {
+        let sent = Date().timeIntervalSince1970
+        WCSession.default.sendMessage([LinkKey.ping: sent], replyHandler: { reply in
+            let received = Date().timeIntervalSince1970
+            guard let watchReceived = reply[LinkKey.received] as? Double, let watchReplied = reply[LinkKey.replied] as? Double else { return }
+            Task { @MainActor in
+                self.clock.add(.init(sent: sent, watchReceived: watchReceived, watchReplied: watchReplied, received: received))
+            }
+        })
+    }
+
+    nonisolated func session(_ session: WCSession, didReceiveMessageData messageData: Data) {
+        guard let samples = try? JSONDecoder().decode([MotionSample].self, from: messageData) else { return }
+        Task { @MainActor in
+            // Until the first round trip there is no offset; those samples
+            // cannot be matched to frames, so they are dropped.
+            guard let offset = self.clock.offset else { return }
+            self.onMotion?(samples.map { sample in
+                var moved = sample
+                moved.time -= offset
+                return moved
+            })
+        }
+    }
 
     func activate() {
         guard WCSession.isSupported() else { return }
@@ -58,6 +114,26 @@ final class PhoneWatchLink: NSObject, CompanionLink, WCSessionDelegate {
 @MainActor
 final class WatchPhoneLink: NSObject, WatchCompanionLink, WCSessionDelegate {
     var onGlance: ((GlanceSnapshot, ProgramSession?) -> Void)?
+    var onMotionStreamRequest: ((Bool) -> Void)?
+
+    func send(_ motion: [MotionSample]) {
+        guard WCSession.default.isReachable, let data = try? JSONEncoder().encode(motion) else { return }
+        WCSession.default.sendMessageData(data, replyHandler: nil)
+    }
+
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        if let on = message[LinkKey.motionStream] as? Bool {
+            Task { @MainActor in self.onMotionStreamRequest?(on) }
+        }
+    }
+
+    /// Clock pings: answer at once with when the ping arrived and when the
+    /// reply left.
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
+        let received = Date().timeIntervalSince1970
+        guard message[LinkKey.ping] != nil else { return replyHandler([:]) }
+        replyHandler([LinkKey.received: received, LinkKey.replied: Date().timeIntervalSince1970])
+    }
 
     func activate() {
         WCSession.default.delegate = self

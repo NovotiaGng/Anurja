@@ -282,3 +282,15 @@ extension BaselineAlert {
         }
     }
 }
+
+extension FormCue {
+    var text: String {
+        switch self {
+        case .depth: String(localized: "Most reps stopped above your usual depth. Go a little lower if it feels comfortable.")
+        case .trunkLean: String(localized: "Your upper body leaned forward a lot. Try keeping your chest a little taller.")
+        case .symmetry: String(localized: "One side moved further than the other. Try to move both sides evenly.")
+        case .fastLowering: String(localized: "The lowering was quick. A slower, controlled lowering is easier on joints.")
+        case .partialRange: String(localized: "Some reps were shorter than your best ones. Aim for the same range each rep.")
+        }
+    }
+}

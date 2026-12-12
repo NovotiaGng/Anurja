@@ -24,6 +24,9 @@
     "%@ · %lld kcal · %@ g protein" : {
 
     },
+    "%@ · %lld reps" : {
+
+    },
     "%@ %@" : {
 
     },
@@ -45,7 +48,13 @@
     "%@ kg" : {
 
     },
+    "%@ s lowering, %@ s lifting" : {
+
+    },
     "%@ view · %@ m away" : {
+
+    },
+    "%@, %@ m away. %@" : {
 
     },
     "%@, estimated 1RM" : {
@@ -227,9 +236,6 @@
     "A heart condition" : {
 
     },
-    "A parent or guardian must consent before clips can be saved." : {
-
-    },
     "A parent or guardian needs to agree" : {
 
     },
@@ -237,6 +243,9 @@
 
     },
     "A quick health check" : {
+
+    },
+    "A random code, not a name. Give each person a new code, and ask each person for consent before recording them." : {
 
     },
     "A yes doesn't stop you training. It means Anurja suggests checking with a doctor first and starts you gently." : {
@@ -355,6 +364,9 @@
     "Anurja could not open its storage, so nothing you enter now will be kept. Restart your device, and free up space if it is full." : {
 
     },
+    "Anurja does not save camera video. Each frame is read on your device to find your body's position and then let go. Only the results are kept: the exercise, reps, tempo, range of motion and form cues." : {
+
+    },
     "Anurja gives general fitness guidance, not medical advice. Check with a doctor before you start if you have a health condition, and stop if you feel pain, dizziness or chest discomfort." : {
 
     },
@@ -362,9 +374,6 @@
 
     },
     "Anurja names the exercise and counts reps." : {
-
-    },
-    "Anurja never saves camera video unless you turn this on. When it is on, a short clip of each detected set is kept so your coach can review your form. Clips are deleted after 30 days, or when you turn this off." : {
 
     },
     "Anurja reads room temperature, humidity and air quality, and runs scenes you made in the Home app. If you said no before, allow Home in Settings." : {
@@ -552,7 +561,10 @@
     "Camera access is off" : {
 
     },
-    "Camera counting isn't available yet" : {
+    "Camera and video" : {
+
+    },
+    "Camera counting isn't available" : {
 
     },
     "Camera in use" : {
@@ -561,7 +573,7 @@
     "Camera rep counting" : {
 
     },
-    "Camera rep counting is not available in this version. You can still log every set by hand." : {
+    "Camera rep counting is not available on this device. You can still log every set by hand." : {
 
     },
     "Camera rep counting runs on your device. No video is saved unless you agree to it separately." : {
@@ -720,7 +732,7 @@
     "Count reps with the camera" : {
 
     },
-    "Count your reps and log the set by hand. Camera counting arrives in a coming update." : {
+    "Count them yourself; this is what the model learns from." : {
 
     },
     "Counted at half weight because the data is patchy or still building up: %@" : {
@@ -742,6 +754,18 @@
 
     },
     "Data" : {
+
+    },
+    "Data collection" : {
+
+    },
+    "Data collection for model training" : {
+
+    },
+    "Data collection is for adults only." : {
+
+    },
+    "Data collection needs camera counting, which is not available on this device." : {
 
     },
     "Data types" : {
@@ -920,7 +944,13 @@
     "Export all my data (JSON)" : {
 
     },
+    "Export recordings" : {
+
+    },
     "Export workouts (CSV)" : {
+
+    },
+    "Exported files go to the team training the model with AnurjaModelTrainer. Swipe to delete a recording." : {
 
     },
     "Fat" : {
@@ -1007,6 +1037,9 @@
 
     },
     "Greyed-out connections are not available in this version." : {
+
+    },
+    "Guidance from the camera, which can be wrong. It is not a medical judgement." : {
 
     },
     "Gym control" : {
@@ -1168,6 +1201,12 @@
 
     },
     "How hard was it?" : {
+
+    },
+    "How it moved" : {
+
+    },
+    "How many reps were done?" : {
 
     },
     "How will you use Anurja?" : {
@@ -1530,6 +1569,9 @@
     "More" : {
 
     },
+    "Most reps stopped above your usual depth. Go a little lower if it feels comfortable." : {
+
+    },
     "Move better and ease stiffness" : {
 
     },
@@ -1543,6 +1585,9 @@
 
     },
     "New attempt" : {
+
+    },
+    "New participant" : {
 
     },
     "New personal bests" : {
@@ -1761,6 +1806,9 @@
         }
       }
     },
+    "One side moved further than the other. Try to move both sides evenly." : {
+
+    },
     "Open Anurja on your iPhone to see readiness." : {
 
     },
@@ -1786,6 +1834,12 @@
 
     },
     "Parental consent" : {
+
+    },
+    "Participant" : {
+
+    },
+    "Participant code" : {
 
     },
     "Pause" : {
@@ -1945,6 +1999,15 @@
 
     },
     "Recent workouts" : {
+
+    },
+    "Record a set" : {
+
+    },
+    "Record sets so Anurja can learn to recognise exercises. Anurja keeps the body points it finds in each frame and the watch's motion, never the video. Recordings stay on this device until you export them." : {
+
+    },
+    "Recording" : {
 
     },
     "Reminders" : {
@@ -2108,19 +2171,16 @@
     "Save as a favourite" : {
 
     },
-    "Save clips for coach review" : {
-
-    },
     "Save set" : {
 
     },
     "Saved meals" : {
 
     },
-    "Saving clips" : {
+    "Saved recordings" : {
 
     },
-    "Saving clips for your coach" : {
+    "Saving clips for coach review is not part of this version. If it is added, it will be off until you turn it on, and a parent or guardian will need to agree for anyone under 18." : {
 
     },
     "Saving detection clips" : {
@@ -2251,6 +2311,9 @@
     "Snack" : {
 
     },
+    "Some reps were shorter than your best ones. Aim for the same range each rep." : {
+
+    },
     "Something else" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2348,6 +2411,9 @@
       "comment" : "A label for the number of steps taken during a walk.",
       "isCommentAutoGenerated" : true
     },
+    "Stop recording" : {
+
+    },
     "Stop sharing" : {
 
     },
@@ -2419,6 +2485,9 @@
     "Tell us about you" : {
 
     },
+    "Tempo" : {
+
+    },
     "tempo %@" : {
 
     },
@@ -2426,6 +2495,15 @@
 
     },
     "The camera is on" : {
+
+    },
+    "The lowering was quick. A slower, controlled lowering is easier on joints." : {
+
+    },
+    "The participant is 18 or over and agrees to their body points and motion from these recordings being used to train Anurja's exercise model. They can ask for them to be deleted at any time." : {
+
+    },
+    "The recording could not be saved. Free up some space and try again." : {
 
     },
     "The tag could not be written. It may be locked." : {
@@ -2447,6 +2525,9 @@
 
     },
     "This code cannot be written to a tag." : {
+
+    },
+    "This device has no camera Anurja can use for counting. Count your reps and log the set by hand." : {
 
     },
     "This removes your profile, workouts, meals and water logs from this device and from your iCloud, and stops sharing with coaches. Anything already written to Apple Health stays there; delete it in the Health app. This cannot be undone." : {
@@ -2754,9 +2835,6 @@
     "Your normal" : {
 
     },
-    "Your parent or guardian has consented." : {
-
-    },
     "Your profile" : {
 
     },
@@ -2776,6 +2854,9 @@
 
     },
     "Your stats (runs, goals, points, saves…)" : {
+
+    },
+    "Your upper body leaned forward a lot. Try keeping your chest a little taller." : {
 
     },
     "Your whole body, head to feet, must be in the frame. Good light helps." : {
