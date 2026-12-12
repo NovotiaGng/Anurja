@@ -52,7 +52,6 @@ Set a Development Team on Anurja, AnurjaWatch, AnurjaWidget, and AnurjaWatchWidg
 - The gamified dashboard and the "What brings you here" choice were removed; everyone lands on Home after onboarding.
 - Est. GMI (Glucose Management Indicator, 3.31 + 0.02392 × mean mg/dL) replaces HbA1c and is stored once a month for the comparison.
 - BMI labels use the WHO Asian cut-offs (23 and 25).
-- `Anurja1App.swift` and `ContentView.swift` are the old template and are not part of any target.
 
 ## Limitations
 
